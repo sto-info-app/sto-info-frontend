@@ -1599,6 +1599,15 @@ p.storytime-fan-notice,
   }
 }
 
+// A collaborator's name, what the owner calls them and where they stand, kept
+// apart so the three read as separate words rather than one run-on name.
+.storytime-collaborators__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
 // Creator dashboard and editors
 // -----------------------------------------------------------------------------
 

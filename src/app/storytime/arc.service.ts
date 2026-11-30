@@ -10,6 +10,7 @@ import {
   ArcProgress,
   ArcRequest,
   ArcWithStories,
+  CreditableMember,
   InviteArcCollaboratorRequest,
   ManagedArc,
 } from 'src/app/models/storytime.models';
@@ -283,6 +284,25 @@ export class ArcService {
       this._http.get<ArcCollaborator[]>(
         API_URLS.STORYTIME_ARC_COLLABORATION_INVITATIONS,
         options,
+      ),
+    );
+  }
+
+  /**
+   * Finds members who could be invited to help curate an Arc.
+   *
+   * @param arcId - The Arc.
+   * @param search - Part of a username to match.
+   * @returns An observable of the members worth offering.
+   */
+  findInvitableArcMembers(
+    arcId: string,
+    search: string,
+  ): Observable<CreditableMember[]> {
+    return this.authenticated(options =>
+      this._http.get<CreditableMember[]>(
+        `${this.manageUrl(arcId)}/invitable-members`,
+        { ...options, params: { search } },
       ),
     );
   }

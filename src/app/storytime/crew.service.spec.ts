@@ -93,7 +93,7 @@ describe('CrewService', () => {
     it('invites somebody', async () => {
       const invited = firstValueFrom(
         service.invite(STORY_ID, {
-          userId: 'member-1',
+          username: 'member-1',
           canManageChapters: true,
         }),
       );
@@ -102,7 +102,7 @@ describe('CrewService', () => {
         `${API_URLS.STORYTIME_MANAGE_STORIES}/${STORY_ID}/collaborators`,
       );
       expect(request.request.body).toEqual({
-        userId: 'member-1',
+        username: 'member-1',
         canManageChapters: true,
       });
       request.flush({ id: COLLABORATOR_ID });
@@ -178,6 +178,22 @@ describe('CrewService', () => {
       await expect(credits).resolves.toHaveLength(1);
     });
 
+    it('searches for members to invite', async () => {
+      const members = firstValueFrom(
+        service.findInvitableMembers(STORY_ID, 'pic'),
+      );
+
+      const request = httpMock.expectOne(
+        request =>
+          request.url ===
+          `${API_URLS.STORYTIME_MANAGE_STORIES}/${STORY_ID}/invitable-members`,
+      );
+      expect(request.request.params.get('search')).toBe('pic');
+      request.flush([{ username: 'captain.picard' }]);
+
+      await expect(members).resolves.toHaveLength(1);
+    });
+
     it('searches for members to credit', async () => {
       const members = firstValueFrom(
         service.findCreditableMembers(STORY_ID, 'pic'),
@@ -243,7 +259,7 @@ describe('CrewService', () => {
     it.each<[string, () => Observable<unknown>]>([
       ['getCollaborators', () => service.getCollaborators(STORY_ID)],
       ['getMyInvitations', () => service.getMyInvitations()],
-      ['invite', () => service.invite(STORY_ID, { userId: 'm' })],
+      ['invite', () => service.invite(STORY_ID, { username: 'm' })],
       [
         'updateCollaborator',
         () => service.updateCollaborator(COLLABORATOR_ID, {}),
@@ -261,6 +277,10 @@ describe('CrewService', () => {
       [
         'findCreditableMembers',
         () => service.findCreditableMembers(STORY_ID, 'pic'),
+      ],
+      [
+        'findInvitableMembers',
+        () => service.findInvitableMembers(STORY_ID, 'pic'),
       ],
     ])('refuses %s', async (_name, act) => {
       await expect(firstValueFrom(act())).rejects.toThrow('No token found');
