@@ -161,6 +161,23 @@ describe('ArcService', () => {
       await expect(stories).resolves.toEqual([]);
     });
 
+    // By title or link, never by identifier (sc-1526).
+    it('finds somebody else’s Story to invite', async () => {
+      const found = firstValueFrom(
+        service.findInvitableStories(ARC_ID, 'long way'),
+      );
+
+      const request = httpMock.expectOne(
+        request =>
+          request.url ===
+          `${API_URLS.STORYTIME_MANAGE_ARCS}/${ARC_ID}/invitable-stories`,
+      );
+      expect(request.request.params.get('search')).toBe('long way');
+      request.flush([{ story: { id: STORY_ID }, isInArc: false }]);
+
+      await expect(found).resolves.toHaveLength(1);
+    });
+
     it('invites a Story', async () => {
       const invited = firstValueFrom(service.inviteStory(ARC_ID, STORY_ID));
 
@@ -355,6 +372,10 @@ describe('ArcService', () => {
       ['deleteArc', () => service.deleteArc(ARC_ID)],
       ['getArcStories', () => service.getArcStories(ARC_ID)],
       ['inviteStory', () => service.inviteStory(ARC_ID, STORY_ID)],
+      [
+        'findInvitableStories',
+        () => service.findInvitableStories(ARC_ID, 'long way'),
+      ],
       [
         'findInvitableArcMembers',
         () => service.findInvitableArcMembers(ARC_ID, 'pic'),

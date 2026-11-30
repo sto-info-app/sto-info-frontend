@@ -1033,6 +1033,16 @@ export interface CreditableMember {
 }
 
 /**
+ * Somebody else's Story, found by a curator to invite into an Arc.
+ */
+export interface InvitableStory {
+  /** The Story, as readers see it. */
+  story: Story;
+  /** Whether it is already in the Arc, or waiting on an answer to join. */
+  isInArc: boolean;
+}
+
+/**
  * A Character as readers see them.
  */
 export interface Character {

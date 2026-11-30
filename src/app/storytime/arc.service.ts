@@ -11,6 +11,7 @@ import {
   ArcRequest,
   ArcWithStories,
   CreditableMember,
+  InvitableStory,
   InviteArcCollaboratorRequest,
   ManagedArc,
 } from 'src/app/models/storytime.models';
@@ -152,6 +153,25 @@ export class ArcService {
       this._http.get<ArcMembership[]>(
         `${this.manageUrl(arcId)}/stories`,
         options,
+      ),
+    );
+  }
+
+  /**
+   * Finds somebody else's Story to invite, by its title or a link to it.
+   *
+   * @param arcId - The Arc.
+   * @param search - Part of a published Story's title, or a link to it.
+   * @returns An observable of the Stories found.
+   */
+  findInvitableStories(
+    arcId: string,
+    search: string,
+  ): Observable<InvitableStory[]> {
+    return this.authenticated(options =>
+      this._http.get<InvitableStory[]>(
+        `${this.manageUrl(arcId)}/invitable-stories`,
+        { ...options, params: { search } },
       ),
     );
   }
