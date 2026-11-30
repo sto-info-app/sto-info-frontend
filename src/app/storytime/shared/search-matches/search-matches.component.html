@@ -1,0 +1,23 @@
+@if (matches.length > 0) {
+  <ul
+    class="storytime-matches lcars-rotate"
+    [attr.aria-label]="label">
+    @for (match of matches; track match.key) {
+      <li>
+        <button
+          class="lcars-btn lcars-btn-auto"
+          type="button"
+          [disabled]="match.disabled"
+          (click)="chosen.emit(match.key)">
+          {{ match.label }}
+          @if (match.detail) {
+            <span class="storytime-matches__detail">{{ match.detail }}</span>
+          }
+          @if (match.badge) {
+            <span class="header-count-badge">{{ match.badge }}</span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+}

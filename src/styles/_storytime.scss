@@ -1526,16 +1526,34 @@ p.storytime-fan-notice,
       margin-right: 0.35rem;
     }
   }
+}
 
-  // Members matching what has been typed into the credit form, offered as
-  // buttons because choosing one fills the field rather than navigating.
-  &__matches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0;
-    margin: 0 0 1rem;
-    list-style: none;
+// What a search-as-you-type field has matched: members to credit or invite,
+// and Stories to invite into an Arc. Offered as buttons because choosing one
+// fills the field rather than navigating.
+.storytime-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0 0 1rem;
+  list-style: none;
+
+  // A Story's title can run to several lines. The pill grows to hold it
+  // rather than letting the words spill out over its top edge; the base pill's
+  // height and padding are important, so these have to be as well.
+  .lcars-btn {
+    max-width: 100%;
+    height: auto !important;
+    min-height: 60px;
+    padding-top: 1.25rem !important;
+  }
+
+  // Who wrote a Story, which is what tells two with the same title apart.
+  &__detail {
+    margin-left: 0.35rem;
+    font-weight: normal;
+    opacity: 0.8;
   }
 }
 

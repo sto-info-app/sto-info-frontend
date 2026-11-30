@@ -254,7 +254,7 @@ describe('CreditListComponent', () => {
         'story-1',
         'pic',
       );
-      expect(component.matches).toHaveLength(1);
+      expect(component.memberSearch.matches).toHaveLength(1);
     }));
 
     // A single letter would match most of the site and tell nobody anything.
@@ -264,7 +264,7 @@ describe('CreditListComponent', () => {
       tick(PAST_THE_DEBOUNCE_MS);
 
       expect(crewService.findCreditableMembers).not.toHaveBeenCalled();
-      expect(component.matches).toEqual([]);
+      expect(component.memberSearch.matches).toEqual([]);
     }));
 
     // An exact match is what was asked for, not a suggestion to act on.
@@ -273,7 +273,7 @@ describe('CreditListComponent', () => {
       component.form.controls.username.setValue('captain.picard');
       tick(PAST_THE_DEBOUNCE_MS);
 
-      expect(component.matches).toEqual([]);
+      expect(component.memberSearch.matches).toEqual([]);
     }));
 
     it('offers the alternatives when several match', fakeAsync(() => {
@@ -284,7 +284,7 @@ describe('CreditListComponent', () => {
       component.form.controls.username.setValue('captain.picard');
       tick(PAST_THE_DEBOUNCE_MS);
 
-      expect(component.matches).toHaveLength(2);
+      expect(component.memberSearch.matches).toHaveLength(2);
     }));
 
     // A search is a convenience. Failing one is no reason to stop somebody
@@ -297,18 +297,20 @@ describe('CreditListComponent', () => {
       component.form.controls.username.setValue('pic');
       tick(PAST_THE_DEBOUNCE_MS);
 
-      expect(component.matches).toEqual([]);
+      expect(component.memberSearch.matches).toEqual([]);
       expect(component.errorMessage).toBe('');
     }));
 
     it('fills the field from a chosen member', () => {
       render();
-      component.matches = [buildMember()];
+      component.memberSearch.matches = [
+        { key: 'captain.picard', label: 'captain.picard' },
+      ];
 
-      component.choose(buildMember());
+      component.memberSearch.choose(buildMember().username);
 
       expect(component.form.getRawValue().username).toBe('captain.picard');
-      expect(component.matches).toEqual([]);
+      expect(component.memberSearch.matches).toEqual([]);
     });
   });
 
@@ -362,12 +364,14 @@ describe('CreditListComponent', () => {
     it('empties the form once the credit is added', () => {
       render();
       fillMinimally();
-      component.matches = [buildMember()];
+      component.memberSearch.matches = [
+        { key: 'captain.picard', label: 'captain.picard' },
+      ];
 
       component.add();
 
       expect(component.form.getRawValue().username).toBe('');
-      expect(component.matches).toEqual([]);
+      expect(component.memberSearch.matches).toEqual([]);
       expect(crewService.getMyCredits).toHaveBeenCalledTimes(2);
     });
 
