@@ -102,6 +102,27 @@ export class CrewService {
   }
 
   /**
+   * Finds members who could be invited to help write a Story.
+   *
+   * The same people {@link findCreditableMembers} offers.
+   *
+   * @param storyId - The Story.
+   * @param search - Part of a username to match.
+   * @returns An observable of the members worth offering.
+   */
+  findInvitableMembers(
+    storyId: string,
+    search: string,
+  ): Observable<CreditableMember[]> {
+    return this.authenticated(options =>
+      this._http.get<CreditableMember[]>(
+        `${API_URLS.STORYTIME_MANAGE_STORIES}/${storyId}/invitable-members`,
+        { ...options, params: { search } },
+      ),
+    );
+  }
+
+  /**
    * Changes what a collaborator may do.
    *
    * @param collaboratorId - The collaboration.

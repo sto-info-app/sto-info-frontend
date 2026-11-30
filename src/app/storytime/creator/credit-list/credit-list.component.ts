@@ -11,17 +11,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import {
-  catchError,
-  debounceTime,
-  finalize,
-  forkJoin,
-  of,
-  switchMap,
-} from 'rxjs';
+import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { CollapsibleSectionComponent } from 'src/app/shared/components/collapsible-section/collapsible-section.component';
 import {
-  CreditableMember,
   CrewCredit,
   CrewCreditRequest,
   CrewRole,
@@ -37,12 +29,8 @@ import { observeInZone } from 'src/app/shared/rxjs/observe-in-zone.operator';
 import { ChapterService } from '../../chapter.service';
 import { CharacterService } from '../../character.service';
 import { CrewService } from '../../crew.service';
-
-/** How long to wait after a keystroke before searching for a member. */
-const SEARCH_DEBOUNCE_MS = 300;
-
-/** The shortest search the server will accept. */
-const MIN_SEARCH_LENGTH = 2;
+import { MemberSearch } from '../../shared/member-search/member-search';
+import { SearchMatchesComponent } from '../../shared/search-matches/search-matches.component';
 
 /**
  * Who is credited on a Story, and for what.
@@ -66,6 +54,7 @@ const MIN_SEARCH_LENGTH = 2;
     LoadingBarComponent,
     LcarsErrorMessageComponent,
     CollapsibleSectionComponent,
+    SearchMatchesComponent,
   ],
 })
 export class CreditListComponent implements OnInit {
@@ -80,9 +69,6 @@ export class CreditListComponent implements OnInit {
 
   /** The Story's cast, for crediting somebody on one Character. */
   cast: ManagedCharacter[] = [];
-
-  /** Members matching what has been typed into the member field. */
-  matches: CreditableMember[] = [];
 
   /** The Story these credits belong to. */
   storyId = '';
@@ -134,12 +120,21 @@ export class CreditListComponent implements OnInit {
     notes: [''],
   });
 
+  /** Finds the member to credit as their username is typed. */
+  readonly memberSearch = new MemberSearch({
+    control: this.form.controls.username,
+    lookup: term => this._crewService.findCreditableMembers(this.storyId, term),
+    collaboratorBadge: 'On this Story',
+    destroyRef: this._destroyRef,
+    ngZone: this._ngZone,
+    cdr: this._cdr,
+  });
+
   /**
    * Loads the credits of the Story named in the route.
    */
   ngOnInit(): void {
     this.storyId = this._route.snapshot.paramMap.get('storyId') ?? '';
-    this.watchMemberSearch();
     this.load();
   }
 
@@ -171,19 +166,9 @@ export class CreditListComponent implements OnInit {
       this._crewService.addCredit(this.storyId, this.buildRequest()),
       () => {
         this.form.reset();
-        this.matches = [];
+        this.memberSearch.clear();
       },
     );
-  }
-
-  /**
-   * Fills the member field from a search result.
-   *
-   * @param member - The member chosen.
-   */
-  choose(member: CreditableMember): void {
-    this.form.controls.username.setValue(member.username);
-    this.matches = [];
   }
 
   /**
@@ -330,40 +315,6 @@ export class CreditListComponent implements OnInit {
     const found = among.find(candidate => candidate.id === id);
 
     return found?.title ?? found?.name ?? fallback;
-  }
-
-  /**
-   * Searches for members as the creator types a name.
-   *
-   * Debounced, and only once there is enough to search on: a single letter
-   * would match most of the site and tell them nothing.
-   */
-  private watchMemberSearch(): void {
-    this.form.controls.username.valueChanges
-      .pipe(
-        debounceTime(SEARCH_DEBOUNCE_MS),
-        switchMap(typed => {
-          const term = typed.trim();
-
-          if (term.length < MIN_SEARCH_LENGTH) {
-            return of([]);
-          }
-
-          return this._crewService
-            .findCreditableMembers(this.storyId, term)
-            .pipe(catchError(() => of([])));
-        }),
-        takeUntilDestroyed(this._destroyRef),
-        observeInZone(this._ngZone, this._cdr),
-      )
-      .subscribe(matches => {
-        // An exact match is what was asked for, not a suggestion to act on.
-        this.matches =
-          matches.length === 1 &&
-          matches[0].username === this.form.getRawValue().username.trim()
-            ? []
-            : matches;
-      });
   }
 
   /**

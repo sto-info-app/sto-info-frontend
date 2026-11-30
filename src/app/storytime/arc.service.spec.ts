@@ -161,6 +161,23 @@ describe('ArcService', () => {
       await expect(stories).resolves.toEqual([]);
     });
 
+    // By title or link, never by identifier (sc-1526).
+    it('finds somebody else’s Story to invite', async () => {
+      const found = firstValueFrom(
+        service.findInvitableStories(ARC_ID, 'long way'),
+      );
+
+      const request = httpMock.expectOne(
+        request =>
+          request.url ===
+          `${API_URLS.STORYTIME_MANAGE_ARCS}/${ARC_ID}/invitable-stories`,
+      );
+      expect(request.request.params.get('search')).toBe('long way');
+      request.flush([{ story: { id: STORY_ID }, isInArc: false }]);
+
+      await expect(found).resolves.toHaveLength(1);
+    });
+
     it('invites a Story', async () => {
       const invited = firstValueFrom(service.inviteStory(ARC_ID, STORY_ID));
 
@@ -249,10 +266,26 @@ describe('ArcService', () => {
       await expect(result).resolves.toEqual([]);
     });
 
+    it('searches for members to invite', async () => {
+      const members = firstValueFrom(
+        service.findInvitableArcMembers(ARC_ID, 'pic'),
+      );
+
+      const request = httpMock.expectOne(
+        request =>
+          request.url ===
+          `${API_URLS.STORYTIME_MANAGE_ARCS}/${ARC_ID}/invitable-members`,
+      );
+      expect(request.request.params.get('search')).toBe('pic');
+      request.flush([{ username: 'captain.picard' }]);
+
+      await expect(members).resolves.toHaveLength(1);
+    });
+
     it('invites somebody to help', async () => {
       const result = firstValueFrom(
         service.inviteArcCollaborator(ARC_ID, {
-          userId: 'member-1',
+          username: 'member-1',
           canManageStories: true,
         }),
       );
@@ -261,7 +294,7 @@ describe('ArcService', () => {
         `${API_URLS.STORYTIME_MANAGE_ARCS}/${ARC_ID}/collaborators`,
       );
       expect(request.request.body).toEqual({
-        userId: 'member-1',
+        username: 'member-1',
         canManageStories: true,
       });
       request.flush({ id: COLLABORATOR_ID });
@@ -339,6 +372,14 @@ describe('ArcService', () => {
       ['deleteArc', () => service.deleteArc(ARC_ID)],
       ['getArcStories', () => service.getArcStories(ARC_ID)],
       ['inviteStory', () => service.inviteStory(ARC_ID, STORY_ID)],
+      [
+        'findInvitableStories',
+        () => service.findInvitableStories(ARC_ID, 'long way'),
+      ],
+      [
+        'findInvitableArcMembers',
+        () => service.findInvitableArcMembers(ARC_ID, 'pic'),
+      ],
       ['reorderArcStories', () => service.reorderArcStories(ARC_ID, ['a'])],
       ['getPendingMemberships', () => service.getPendingMemberships()],
       ['requestToJoin', () => service.requestToJoin(ARC_ID, STORY_ID)],
@@ -349,7 +390,7 @@ describe('ArcService', () => {
       ['getMyArcInvitations', () => service.getMyArcInvitations()],
       [
         'inviteArcCollaborator',
-        () => service.inviteArcCollaborator(ARC_ID, { userId: 'member-1' }),
+        () => service.inviteArcCollaborator(ARC_ID, { username: 'member-1' }),
       ],
       [
         'updateArcCollaborator',

@@ -7,13 +7,19 @@
     (ngSubmit)="invited.emit()">
     <div class="form-row">
       <div class="lcars-input-container">
-        <label [attr.for]="idPrefix + '-user'">Member ID</label>
+        <label [attr.for]="idPrefix + '-user'">Member</label>
         <input
           [id]="idPrefix + '-user'"
           type="text"
-          formControlName="userId" />
+          autocomplete="off"
+          formControlName="username"
+          maxlength="50" />
+        <p class="field-hint">
+          Their username. Start typing to search the people on this
+          {{ workName }} and anybody with a public profile.
+        </p>
         @if (
-          form.controls['userId'].touched && form.controls['userId'].invalid
+          form.controls['username'].touched && form.controls['username'].invalid
         ) {
           <small class="field-error">Name the member you want to invite.</small>
         }
@@ -29,6 +35,11 @@
         <p class="field-hint">Shown in the credits, not a permission.</p>
       </div>
     </div>
+
+    <app-search-matches
+      label="Members matching what you typed"
+      [matches]="memberSearch.matches"
+      (chosen)="memberSearch.choose($event)"></app-search-matches>
 
     <p class="storytime-form__legend">What they may do</p>
     <div class="storytime-toggle-row">
@@ -60,8 +71,13 @@
       <li class="storytime-collaborators__entry">
         <p class="storytime-collaborators__identity">
           <span class="storytime-collaborators__member">{{
-            collaborator.collaborationRole ?? collaborator.userId
+            nameOf(collaborator)
           }}</span>
+          @if (collaborator.collaborationRole) {
+            <span class="storytime-collaborators__role">{{
+              collaborator.collaborationRole
+            }}</span>
+          }
           <span class="storytime-collaborators__status">{{
             statusLabels[collaborator.invitationStatus]
           }}</span>

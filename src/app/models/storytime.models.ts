@@ -794,6 +794,8 @@ export interface ArcCollaborator {
   id: string;
   arcId: string;
   userId: string;
+  /** Their username, or null once they have closed their account. */
+  username: string | null;
   collaborationRole: string | null;
   canEditArc: boolean;
   canManageStories: boolean;
@@ -817,7 +819,8 @@ export interface ArcCollaboratorCapabilities {
  * An invitation to help curate an Arc.
  */
 export interface InviteArcCollaboratorRequest extends ArcCollaboratorCapabilities {
-  userId: string;
+  /** The member's username. The server resolves it. */
+  username: string;
   collaborationRole?: string;
 }
 
@@ -921,6 +924,8 @@ export interface Collaborator {
   id: string;
   storyId: string;
   userId: string;
+  /** Their username, or null once they have closed their account. */
+  username: string | null;
   collaborationRole: string | null;
   canEditStory: boolean;
   canManageChapters: boolean;
@@ -951,7 +956,8 @@ export interface CollaboratorCapabilities {
  * An invitation to collaborate on a Story.
  */
 export interface InviteCollaboratorRequest extends CollaboratorCapabilities {
-  userId: string;
+  /** The member's username. The server resolves it. */
+  username: string;
   collaborationRole?: string;
 }
 
@@ -1017,13 +1023,23 @@ export interface CrewCreditRequest {
 }
 
 /**
- * A member who may be named in a Story's credits.
+ * A member who may be named in a Story's credits, or invited to a Story or Arc.
  */
 export interface CreditableMember {
   username: string;
   profilePicture100: string | null;
-  /** Whether they are already working on this Story. */
+  /** Whether they are already on this Story or Arc, invitations included. */
   isCollaborator: boolean;
+}
+
+/**
+ * Somebody else's Story, found by a curator to invite into an Arc.
+ */
+export interface InvitableStory {
+  /** The Story, as readers see it. */
+  story: Story;
+  /** Whether it is already in the Arc, or waiting on an answer to join. */
+  isInArc: boolean;
 }
 
 /**

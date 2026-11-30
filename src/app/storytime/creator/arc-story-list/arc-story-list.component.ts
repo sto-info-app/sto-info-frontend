@@ -11,12 +11,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, tap } from 'rxjs';
 import { CollapsibleSectionComponent } from 'src/app/shared/components/collapsible-section/collapsible-section.component';
 import {
   ArcMembership,
   ArcMembershipStatus,
+  InvitableStory,
   ManagedStory,
+  Story,
 } from 'src/app/models/storytime.models';
 import { PERMISSIONS } from 'src/app/models/access-control.models';
 import { LcarsErrorMessageComponent } from 'src/app/shared/components/lcars-error-message/lcars-error-message.component';
@@ -29,6 +31,14 @@ import { ConfirmPrompt } from 'src/app/shared/actions/confirm-prompt';
 import { ManagedActionRunner } from 'src/app/shared/actions/managed-action.runner';
 import { StoryService } from '../../story.service';
 import { ARC_MEMBERSHIP_STATUS_LABELS } from '../../storytime.constants';
+import {
+  MIN_SEARCH_LENGTH,
+  searchAsTyped,
+} from '../../shared/search-as-typed/search-as-typed.operator';
+import {
+  SearchMatch,
+  SearchMatchesComponent,
+} from '../../shared/search-matches/search-matches.component';
 
 /**
  * What is in an Arc, and in what order.
@@ -49,6 +59,7 @@ import { ARC_MEMBERSHIP_STATUS_LABELS } from '../../storytime.constants';
     LcarsErrorMessageComponent,
     HasPermissionDirective,
     CollapsibleSectionComponent,
+    SearchMatchesComponent,
   ],
 })
 export class ArcStoryListComponent implements OnInit {
@@ -63,6 +74,21 @@ export class ArcStoryListComponent implements OnInit {
 
   /** Whether the list is still loading. */
   isLoading = true;
+
+  /** Somebody else's Stories matching the title or link typed, as offered. */
+  storyMatches: SearchMatch[] = [];
+
+  /** The Story chosen from those matches, which is what gets invited. */
+  chosenStory: Story | null = null;
+
+  /** Whether the last search, long enough to run, found nothing. */
+  foundNothing = false;
+
+  /** Whether an invitation was sent without a Story chosen from the list. */
+  needsChoice = false;
+
+  /** The Stories the last search found, so a choice can be looked up. */
+  private _found: InvitableStory[] = [];
 
   /** A message to show when something failed. */
   errorMessage = '';
@@ -94,9 +120,14 @@ export class ArcStoryListComponent implements OnInit {
   private readonly _actions = new ManagedActionRunner(this, () => this.load());
   private readonly _confirm = new ConfirmPrompt();
 
-  /** The form for inviting a Story by its identifier. */
+  /**
+   * The form for inviting somebody else's Story.
+   *
+   * What is typed is a title or a link, never an identifier: nobody can know
+   * a Story's identifier, so the Story is found and then chosen.
+   */
   readonly form = this._formBuilder.nonNullable.group({
-    storyId: ['', Validators.required],
+    story: ['', [Validators.required, Validators.maxLength(500)]],
   });
 
   /**
@@ -104,8 +135,44 @@ export class ArcStoryListComponent implements OnInit {
    */
   ngOnInit(): void {
     this.arcId = this._route.snapshot.paramMap.get('arcId') ?? '';
+    this.watchStorySearch();
     this.load();
     this.loadMyStories();
+  }
+
+  /**
+   * What is wrong with the Story field, if anything.
+   *
+   * @returns The message to show under it, or an empty string.
+   */
+  get storyError(): string {
+    const control = this.form.controls.story;
+
+    if (control.touched && control.invalid) {
+      return 'Name the Story you want to invite.';
+    }
+
+    return this.needsChoice ? 'Choose the Story from the list below.' : '';
+  }
+
+  /**
+   * Chooses one of the Stories the search found.
+   *
+   * The field then shows its title, and the Story is what is invited.
+   *
+   * @param storyId - The Story chosen.
+   */
+  chooseStory(storyId: string): void {
+    const found = this._found.find(candidate => candidate.story.id === storyId);
+
+    if (!found) {
+      return;
+    }
+
+    this.chosenStory = found.story;
+    this.needsChoice = false;
+    this.storyMatches = [];
+    this.form.controls.story.setValue(found.story.title);
   }
 
   /**
@@ -180,7 +247,7 @@ export class ArcStoryListComponent implements OnInit {
   }
 
   /**
-   * Invites the Story named in the form.
+   * Invites the Story chosen on the form.
    */
   invite(): void {
     if (this.form.invalid) {
@@ -188,7 +255,12 @@ export class ArcStoryListComponent implements OnInit {
       return;
     }
 
-    this.inviteStory(this.form.getRawValue().storyId.trim());
+    if (!this.chosenStory) {
+      this.needsChoice = true;
+      return;
+    }
+
+    this.inviteStory(this.chosenStory.id);
   }
 
   /**
@@ -197,9 +269,63 @@ export class ArcStoryListComponent implements OnInit {
    * @param storyId - The Story to invite.
    */
   inviteStory(storyId: string): void {
-    this._actions.run(this._arcService.inviteStory(this.arcId, storyId), () =>
-      this.form.reset(),
-    );
+    this._actions.run(this._arcService.inviteStory(this.arcId, storyId), () => {
+      this.form.reset();
+      this.chosenStory = null;
+      this.storyMatches = [];
+    });
+  }
+
+  /**
+   * Searches for somebody else's Story as its title or link is typed.
+   *
+   * Typing anything other than the chosen Story's title un-chooses it, so what
+   * is invited is always what the field says.
+   */
+  private watchStorySearch(): void {
+    this.form.controls.story.valueChanges
+      .pipe(
+        // At once rather than after the search, so nothing typed in the
+        // meantime can be sent as the Story chosen before it.
+        tap(typed => {
+          if (typed.trim() !== this.chosenStory?.title) {
+            this.chosenStory = null;
+          }
+        }),
+        searchAsTyped(term =>
+          this._arcService.findInvitableStories(this.arcId, term),
+        ),
+        takeUntilDestroyed(this._destroyRef),
+        observeInZone(this._ngZone, this._cdr),
+      )
+      .subscribe(found => this.offer(found));
+  }
+
+  /**
+   * Offers the Stories a search found.
+   *
+   * @param found - The Stories found.
+   */
+  private offer(found: InvitableStory[]): void {
+    const typed = this.form.getRawValue().story.trim();
+
+    if (typed === this.chosenStory?.title) {
+      this.storyMatches = [];
+      this.foundNothing = false;
+      return;
+    }
+
+    this._found = found;
+    this.foundNothing = found.length === 0 && typed.length >= MIN_SEARCH_LENGTH;
+    this.storyMatches = found.map(candidate => ({
+      key: candidate.story.id,
+      label: candidate.story.title,
+      detail: candidate.story.author
+        ? `by ${candidate.story.author.username}`
+        : null,
+      badge: candidate.isInArc ? 'In this Arc' : null,
+      disabled: candidate.isInArc,
+    }));
   }
 
   /**

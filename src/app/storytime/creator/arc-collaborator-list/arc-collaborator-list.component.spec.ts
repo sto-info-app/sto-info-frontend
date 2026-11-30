@@ -13,6 +13,7 @@ describe('ArcCollaboratorListComponent', () => {
   let fixture: ComponentFixture<ArcCollaboratorListComponent>;
   let routeParams: Map<string, string>;
   let arcService: {
+    findInvitableArcMembers: jest.Mock;
     getArcCollaborators: jest.Mock;
     inviteArcCollaborator: jest.Mock;
     updateArcCollaborator: jest.Mock;
@@ -32,6 +33,7 @@ describe('ArcCollaboratorListComponent', () => {
       id: 'collaborator-1',
       arcId: 'arc-1',
       userId: 'member-1',
+      username: 'friend.member',
       collaborationRole: null,
       canEditArc: false,
       canManageStories: false,
@@ -57,6 +59,7 @@ describe('ArcCollaboratorListComponent', () => {
   beforeEach(() => {
     routeParams = new Map([['arcId', 'arc-1']]);
     arcService = {
+      findInvitableArcMembers: jest.fn().mockReturnValue(of([])),
       getArcCollaborators: jest.fn().mockReturnValue(of([buildCollaborator()])),
       inviteArcCollaborator: jest.fn().mockReturnValue(of(buildCollaborator())),
       updateArcCollaborator: jest.fn().mockReturnValue(of(buildCollaborator())),
@@ -81,8 +84,20 @@ describe('ArcCollaboratorListComponent', () => {
   it('lists who is helping', () => {
     const element = render();
 
-    expect(element.textContent).toContain('member-1');
+    expect(element.textContent).toContain('friend.member');
     expect(arcService.getArcCollaborators).toHaveBeenCalledWith('arc-1');
+  });
+
+  // Members are found by username on this Arc (sc-1526).
+  it('searches for members to invite on this Arc', () => {
+    render();
+
+    fixture.componentInstance.findMembers('pic').subscribe();
+
+    expect(arcService.findInvitableArcMembers).toHaveBeenCalledWith(
+      'arc-1',
+      'pic',
+    );
   });
 
   // The route always carries one, but asking for an empty Arc beats asking
@@ -122,14 +137,14 @@ describe('ArcCollaboratorListComponent', () => {
   it('invites somebody with the capabilities chosen', () => {
     render();
     fixture.componentInstance.form.patchValue({
-      userId: ' member-2 ',
+      username: ' member-2 ',
       collaborationRole: ' Co-curator ',
       canManageStories: true,
     });
     fixture.componentInstance.invite();
 
     expect(arcService.inviteArcCollaborator).toHaveBeenCalledWith('arc-1', {
-      userId: 'member-2',
+      username: 'member-2',
       collaborationRole: 'Co-curator',
       canEditArc: false,
       canManageStories: true,
@@ -140,7 +155,7 @@ describe('ArcCollaboratorListComponent', () => {
   // An empty role is no role, not an empty name.
   it('sends no role when none was given', () => {
     render();
-    fixture.componentInstance.form.patchValue({ userId: 'member-2' });
+    fixture.componentInstance.form.patchValue({ username: 'member-2' });
     fixture.componentInstance.invite();
 
     expect(arcService.inviteArcCollaborator).toHaveBeenCalledWith(
@@ -198,7 +213,7 @@ describe('ArcCollaboratorListComponent', () => {
     );
 
     render();
-    fixture.componentInstance.form.patchValue({ userId: 'member-2' });
+    fixture.componentInstance.form.patchValue({ username: 'member-2' });
     fixture.componentInstance.invite();
 
     expect(fixture.componentInstance.errorMessage).toContain(
@@ -212,7 +227,7 @@ describe('ArcCollaboratorListComponent', () => {
     );
 
     render();
-    fixture.componentInstance.form.patchValue({ userId: 'member-2' });
+    fixture.componentInstance.form.patchValue({ username: 'member-2' });
     fixture.componentInstance.invite();
 
     expect(fixture.componentInstance.errorMessage).toContain(

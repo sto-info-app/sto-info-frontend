@@ -39,6 +39,8 @@
   <app-collaborator-panel
     idPrefix="arc-collaborator"
     emptyMessage="Nobody else is helping with this Arc yet."
+    workName="Arc"
+    [memberLookup]="findMembers"
     [form]="form"
     [capabilities]="capabilities"
     [collaborators]="collaborators"

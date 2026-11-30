@@ -11,8 +11,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { finalize } from 'rxjs';
-import { ArcCollaborator } from 'src/app/models/storytime.models';
+import { Observable, finalize } from 'rxjs';
+import {
+  ArcCollaborator,
+  CreditableMember,
+} from 'src/app/models/storytime.models';
 import { LcarsErrorMessageComponent } from 'src/app/shared/components/lcars-error-message/lcars-error-message.component';
 import { APP_ROUTES } from 'src/app/shared/constants/app-routing.constants';
 import { observeInZone } from 'src/app/shared/rxjs/observe-in-zone.operator';
@@ -72,9 +75,18 @@ export class ArcCollaboratorListComponent implements OnInit {
   private readonly _cdr = inject(ChangeDetectorRef);
   private readonly _actions = new ManagedActionRunner(this, () => this.load());
 
+  /**
+   * Finds members to invite by part of their username.
+   *
+   * @param term - What has been typed.
+   * @returns An observable of the members worth offering.
+   */
+  readonly findMembers = (term: string): Observable<CreditableMember[]> =>
+    this._arcService.findInvitableArcMembers(this.arcId, term);
+
   /** The invitation form. */
   readonly form = this._formBuilder.nonNullable.group({
-    userId: ['', Validators.required],
+    username: ['', [Validators.required, Validators.maxLength(50)]],
     collaborationRole: [''],
     canEditArc: [false],
     canManageStories: [false],
@@ -102,7 +114,7 @@ export class ArcCollaboratorListComponent implements OnInit {
 
     this._actions.run(
       this._arcService.inviteArcCollaborator(this.arcId, {
-        userId: value.userId.trim(),
+        username: value.username.trim(),
         collaborationRole: value.collaborationRole.trim() || undefined,
         canEditArc: value.canEditArc,
         canManageStories: value.canManageStories,

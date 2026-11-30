@@ -27,6 +27,8 @@
   <app-collaborator-panel
     idPrefix="collaborator"
     emptyMessage="Nobody else is working on this Story yet."
+    workName="Story"
+    [memberLookup]="findMembers"
     [form]="form"
     [capabilities]="capabilities"
     [collaborators]="collaborators"
