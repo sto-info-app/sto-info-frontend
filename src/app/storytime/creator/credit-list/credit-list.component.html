@@ -74,23 +74,10 @@
         </div>
       </div>
 
-      @if (matches.length > 0) {
-        <ul class="storytime-credits__matches lcars-rotate">
-          @for (member of matches; track member.username) {
-            <li>
-              <button
-                class="lcars-btn lcars-btn-auto"
-                type="button"
-                (click)="choose(member)">
-                {{ member.username }}
-                @if (member.isCollaborator) {
-                  <span class="header-count-badge">On this Story</span>
-                }
-              </button>
-            </li>
-          }
-        </ul>
-      }
+      <app-search-matches
+        label="Members matching what you typed"
+        [matches]="memberSearch.matches"
+        (chosen)="memberSearch.choose($event)"></app-search-matches>
 
       <p class="storytime-form__legend">What the credit is for</p>
       <div class="form-row">

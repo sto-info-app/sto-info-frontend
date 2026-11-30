@@ -1,9 +1,12 @@
 import { Component } from '@angular/core';
+import { fakeAsync, tick } from '@angular/core/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { Observable, of } from 'rxjs';
 import {
   CollaborationInvitationStatus,
   Collaborator,
+  CreditableMember,
 } from 'src/app/models/storytime.models';
 import {
   ConfirmPromptDouble,
@@ -28,10 +31,15 @@ import { CollaboratorPanelComponent } from './collaborator-panel.component';
     [capabilities]="capabilities"
     [collaborators]="collaborators"
     [isLoading]="false"
+    workName="Story"
+    [memberLookup]="memberLookup"
     (revoked)="revoked = revoked.concat($event)" />`,
 })
 class HostComponent {
   readonly capabilities = COLLABORATOR_CAPABILITIES;
+  memberLookup = jest.fn<Observable<CreditableMember[]>, [string]>(() =>
+    of([]),
+  );
   collaborators: Collaborator[] = [];
   revoked: Collaborator[] = [];
   form!: FormGroup;
@@ -54,6 +62,7 @@ describe('CollaboratorPanelComponent', () => {
       id: 'collaborator-1',
       storyId: 'story-1',
       userId: 'member-1',
+      username: 'friend.member',
       collaborationRole: 'Co-writer',
       canEditStory: false,
       canManageChapters: false,
@@ -83,7 +92,7 @@ describe('CollaboratorPanelComponent', () => {
       ]),
     );
     fixture.componentInstance.form = fb.group({
-      userId: [''],
+      username: [''],
       collaborationRole: [''],
       ...capabilityControls,
     });
@@ -119,17 +128,81 @@ describe('CollaboratorPanelComponent', () => {
     expect(render([]).textContent).toContain('Nobody else is working on this');
   });
 
-  it('names each collaborator and where they stand', () => {
+  // By username, never by identifier (sc-1526).
+  it('names each collaborator, what they are called and where they stand', () => {
     const element = render([buildCollaborator()]);
 
+    expect(element.textContent).toContain('friend.member');
     expect(element.textContent).toContain('Co-writer');
     expect(element.textContent).toContain('Collaborating');
+    expect(element.textContent).not.toContain('member-1');
   });
 
-  it('falls back to the member when nobody has named them', () => {
+  it('names somebody nobody has given a role', () => {
     const element = render([buildCollaborator({ collaborationRole: null })]);
 
-    expect(element.textContent).toContain('member-1');
+    expect(element.textContent).toContain('friend.member');
+    expect(element.querySelector('.storytime-collaborators__role')).toBeNull();
+  });
+
+  it('says so when the member has since left', () => {
+    const element = render([buildCollaborator({ username: null })]);
+
+    expect(element.textContent).toContain('A member who has left');
+  });
+
+  describe('finding the member to invite', () => {
+    const PAST_THE_DEBOUNCE_MS = 301;
+
+    it('labels the field by what it takes', () => {
+      const element = render([]);
+
+      expect(
+        element.querySelector('label[for="collaborator-user"]')?.textContent,
+      ).toBe('Member');
+      expect(element.textContent).toContain(
+        'Their username. Start typing to search the people on this Story and anybody with a public profile.',
+      );
+      expect(element.textContent).not.toContain('Member ID');
+    });
+
+    it('offers the members matching what was typed', fakeAsync(() => {
+      const element = render([]);
+      fixture.componentInstance.memberLookup.mockReturnValue(
+        of([
+          {
+            username: 'friend.member',
+            profilePicture100: null,
+            isCollaborator: true,
+          },
+          {
+            username: 'friend.other',
+            profilePicture100: null,
+            isCollaborator: false,
+          },
+        ]),
+      );
+
+      fixture.componentInstance.form.controls['username'].setValue('friend');
+      tick(PAST_THE_DEBOUNCE_MS);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.memberLookup).toHaveBeenCalledWith(
+        'friend',
+      );
+      const offered = element.querySelectorAll(
+        'ul[aria-label="Members matching what you typed"] button',
+      );
+      expect(offered).toHaveLength(2);
+      expect(offered[0].textContent).toContain('On this Story');
+
+      (offered[1] as HTMLButtonElement).click();
+      tick(PAST_THE_DEBOUNCE_MS);
+
+      expect(fixture.componentInstance.form.controls['username'].value).toBe(
+        'friend.other',
+      );
+    }));
   });
 
   it('says an invitation grants nothing until it is answered', () => {
@@ -151,7 +224,7 @@ describe('CollaboratorPanelComponent', () => {
       pressEndButton(element);
 
       expect(confirm.lastAsked()?.title).toBe('Remove collaborator');
-      expect(confirm.lastAsked()?.message).toContain('Co-writer');
+      expect(confirm.lastAsked()?.message).toContain('friend.member');
       expect(confirm.lastAsked()?.message).toContain('lose access');
       expect(fixture.componentInstance.revoked).toHaveLength(1);
     });
@@ -172,14 +245,13 @@ describe('CollaboratorPanelComponent', () => {
       expect(fixture.componentInstance.revoked).toHaveLength(1);
     });
 
-    // Nobody has to have named a collaborator for the question to identify
-    // them, so it falls back to the member the same way the list does.
-    it('falls back to the member when nobody has named them', () => {
+    // The question names the member the same way the list does.
+    it('names the member by username', () => {
       const element = render([buildCollaborator({ collaborationRole: null })]);
 
       pressEndButton(element);
 
-      expect(confirm.lastAsked()?.message).toContain('member-1');
+      expect(confirm.lastAsked()?.message).toContain('friend.member');
     });
 
     it('ends nothing when the owner says no', () => {

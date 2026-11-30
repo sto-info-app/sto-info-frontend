@@ -81,22 +81,35 @@
       (ngSubmit)="invite()">
       <div class="form-row">
         <div class="lcars-input-container storytime-field-full">
-          <label for="arc-story-id">Story ID</label>
+          <label for="arc-story-search">Story</label>
           <input
-            id="arc-story-id"
+            id="arc-story-search"
             type="text"
-            formControlName="storyId" />
+            autocomplete="off"
+            formControlName="story"
+            maxlength="500" />
           <p class="field-hint">
-            To invite somebody else’s Story, paste its identifier. They will be
+            To invite somebody else’s Story, start typing its title or paste a
+            link to it. Only published Stories can be found, and the writer is
             asked before it joins.
           </p>
-          @if (form.controls.storyId.touched && form.controls.storyId.invalid) {
-            <small class="field-error"
-              >Name the Story you want to invite.</small
-            >
+          @if (foundNothing) {
+            <p
+              class="field-hint"
+              role="status">
+              No published Story matches that title or link.
+            </p>
+          }
+          @if (storyError) {
+            <small class="field-error">{{ storyError }}</small>
           }
         </div>
       </div>
+
+      <app-search-matches
+        label="Stories matching what you typed"
+        [matches]="storyMatches"
+        (chosen)="chooseStory($event)"></app-search-matches>
 
       <div class="storytime-form-actions">
         <button

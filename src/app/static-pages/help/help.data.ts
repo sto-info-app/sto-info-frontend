@@ -872,7 +872,7 @@ const STORYTIME_TOPIC: HelpTopic = {
         guideSection(
           'Inviting a collaborator',
           [
-            'From your Story, open Collaborators and invite an STO Info member. You choose what the invitation grants, one permission at a time:',
+            'From your Story, open Collaborators and type the person’s username into Member. Start typing and the people on this Story and anybody with a public profile are offered below the field; choose one, or type somebody’s username in full. You can add What you call them, which is shown in the credits and grants nothing. Then choose what the invitation grants, one permission at a time, and Send invitation:',
           ],
           [
             'Edit the Story — its title, description, rating and settings.',
@@ -891,7 +891,8 @@ const STORYTIME_TOPIC: HelpTopic = {
         guideSection('Arcs', [
           'An Arc gathers Stories into a reading order. The Stories do not have to be yours, which is what makes an Arc the tool for a shared setting — a fleet, a campaign, a series of crossovers.',
           'Because an Arc can point at somebody else’s work, both sides have to agree. You can invite a Story into your Arc and wait for its owner to accept, or a writer can ask for their Story to be included and wait for you to approve it. Either way, nothing appears in the Arc until both the curator and the Story owner have said yes.',
-          'Once a Story is in, you set where it sits in the order and can add a note saying where it fits. An Arc can have collaborators of its own, on the same principle as a Story.',
+          'Your own Stories are listed under Your Stories; Add to the Arc puts one in straight away. To invite somebody else’s Story, use Invite a Story: start typing its title into Story, or paste a link to it, then choose it from the Stories offered and Send invitation. Only published Stories can be found.',
+          'Once a Story is in, you set where it sits in the order and can add a note saying where it fits. An Arc can have collaborators of its own, on the same principle as a Story, invited by username in the same way.',
         ]),
       ],
       relatedLinks: [

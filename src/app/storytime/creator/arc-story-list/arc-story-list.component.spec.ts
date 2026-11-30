@@ -1,11 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick,
+} from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import {
   ArcMembership,
   ArcMembershipStatus,
+  InvitableStory,
   ManagedStory,
+  Story,
 } from 'src/app/models/storytime.models';
 import { PERMISSIONS } from 'src/app/models/access-control.models';
 import { AccessControlService } from 'src/app/shared/services/access-control.service';
@@ -27,6 +34,7 @@ describe('ArcStoryListComponent', () => {
     approveMembership: jest.Mock;
     declineMembership: jest.Mock;
     leaveArc: jest.Mock;
+    findInvitableStories: jest.Mock;
   };
   let storyService: { getMyStories: jest.Mock };
   let accessControlService: { hasPermission: jest.Mock };
@@ -72,6 +80,7 @@ describe('ArcStoryListComponent', () => {
       approveMembership: jest.fn().mockReturnValue(of([])),
       declineMembership: jest.fn().mockReturnValue(of([])),
       leaveArc: jest.fn().mockReturnValue(of([])),
+      findInvitableStories: jest.fn().mockReturnValue(of([])),
     };
     storyService = {
       getMyStories: jest
@@ -224,19 +233,15 @@ describe('ArcStoryListComponent', () => {
       expect(fixture.componentInstance.invitableStories).toHaveLength(1);
     });
 
-    it('invites a Story by its identifier', () => {
-      render();
-      fixture.componentInstance.form.patchValue({ storyId: ' story-2 ' });
+    it('refuses to invite nothing, and says what is missing', () => {
+      const element = render();
       fixture.componentInstance.invite();
-
-      expect(arcService.inviteStory).toHaveBeenCalledWith('arc-1', 'story-2');
-    });
-
-    it('refuses to invite nothing', () => {
-      render();
-      fixture.componentInstance.invite();
+      fixture.detectChanges();
 
       expect(arcService.inviteStory).not.toHaveBeenCalled();
+      expect(element.textContent).toContain(
+        'Name the Story you want to invite.',
+      );
     });
 
     it('invites one of the caller’s own in a single click', () => {
@@ -449,5 +454,182 @@ describe('ArcStoryListComponent', () => {
         'could not be loaded',
       );
     });
+  });
+  // Nobody can know a Story's identifier, so somebody else's Story is found
+  // by its title or link and then chosen (sc-1526).
+  describe('inviting somebody else’s Story', () => {
+    const PAST_THE_DEBOUNCE_MS = 301;
+
+    /**
+     * Builds a Story the search could find.
+     *
+     * @param overrides - Fields to change.
+     * @returns The Story found, and whether it is in the Arc.
+     */
+    const buildFound = (
+      overrides: Partial<Story> = {},
+      isInArc = false,
+    ): InvitableStory => ({
+      story: {
+        id: 'story-2',
+        title: 'The Long Way Home',
+        author: { username: 'captain.picard', publiclyVisible: true },
+        ...overrides,
+      } as Story,
+      isInArc,
+    });
+
+    /**
+     * Types into the Story field and lets the search run.
+     *
+     * @param text - What to type.
+     */
+    const type = (text: string): void => {
+      fixture.componentInstance.form.controls.story.setValue(text);
+      tick(PAST_THE_DEBOUNCE_MS);
+      fixture.detectChanges();
+    };
+
+    it('searches by what was typed once there is enough of it', fakeAsync(() => {
+      arcService.findInvitableStories.mockReturnValue(of([buildFound()]));
+      render();
+
+      type('long way');
+
+      expect(arcService.findInvitableStories).toHaveBeenCalledWith(
+        'arc-1',
+        'long way',
+      );
+      expect(fixture.componentInstance.storyMatches).toEqual([
+        {
+          key: 'story-2',
+          label: 'The Long Way Home',
+          detail: 'by captain.picard',
+          badge: null,
+          disabled: false,
+        },
+      ]);
+    }));
+
+    it('labels the field by what it takes', () => {
+      const element = render();
+
+      expect(
+        element
+          .querySelector('label[for="arc-story-search"]')
+          ?.textContent?.trim(),
+      ).toBe('Story');
+      expect(element.textContent).not.toContain('Story ID');
+    });
+
+    it('does not search on a single letter', fakeAsync(() => {
+      render();
+
+      type('l');
+
+      expect(arcService.findInvitableStories).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.foundNothing).toBe(false);
+    }));
+
+    it('says so when nothing published matches', fakeAsync(() => {
+      const element = render();
+
+      type('nothing like it');
+
+      expect(fixture.componentInstance.foundNothing).toBe(true);
+      expect(element.textContent).toContain(
+        'No published Story matches that title or link.',
+      );
+    }));
+
+    it('names no writer when there is nobody to name', fakeAsync(() => {
+      arcService.findInvitableStories.mockReturnValue(
+        of([buildFound({ author: null })]),
+      );
+      render();
+
+      type('long way');
+
+      expect(fixture.componentInstance.storyMatches[0].detail).toBeNull();
+    }));
+
+    // Offering something already there would only produce an error.
+    it('offers a Story already in the Arc as unavailable', fakeAsync(() => {
+      arcService.findInvitableStories.mockReturnValue(
+        of([buildFound({}, true)]),
+      );
+      render();
+
+      type('long way');
+
+      expect(fixture.componentInstance.storyMatches[0]).toEqual(
+        expect.objectContaining({ badge: 'In this Arc', disabled: true }),
+      );
+    }));
+
+    it('invites the Story chosen', fakeAsync(() => {
+      arcService.findInvitableStories.mockReturnValue(of([buildFound()]));
+      const element = render();
+      type('long way');
+
+      element
+        .querySelector<HTMLButtonElement>(
+          'ul[aria-label="Stories matching what you typed"] button',
+        )
+        ?.click();
+      tick(PAST_THE_DEBOUNCE_MS);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.form.getRawValue().story).toBe(
+        'The Long Way Home',
+      );
+      expect(fixture.componentInstance.storyMatches).toEqual([]);
+
+      fixture.componentInstance.invite();
+
+      expect(arcService.inviteStory).toHaveBeenCalledWith('arc-1', 'story-2');
+      expect(fixture.componentInstance.chosenStory).toBeNull();
+      expect(fixture.componentInstance.form.getRawValue().story).toBe('');
+      tick(PAST_THE_DEBOUNCE_MS);
+    }));
+
+    it('ignores a choice the search did not offer', () => {
+      render();
+
+      fixture.componentInstance.chooseStory('story-unknown');
+
+      expect(fixture.componentInstance.chosenStory).toBeNull();
+    });
+
+    // What is invited must always be what the field says.
+    it('forgets the choice as soon as the field changes', fakeAsync(() => {
+      arcService.findInvitableStories.mockReturnValue(of([buildFound()]));
+      render();
+      type('long way');
+      fixture.componentInstance.chooseStory('story-2');
+      tick(PAST_THE_DEBOUNCE_MS);
+
+      fixture.componentInstance.form.controls.story.setValue('The Long Way');
+
+      expect(fixture.componentInstance.chosenStory).toBeNull();
+      tick(PAST_THE_DEBOUNCE_MS);
+    }));
+
+    it('asks for a choice when a title was typed but not chosen', fakeAsync(() => {
+      const element = render();
+      type('long way');
+
+      element
+        .querySelector<HTMLInputElement>('#arc-story-search')
+        ?.closest('form')
+        ?.querySelector<HTMLButtonElement>('button[type="submit"]')
+        ?.click();
+      fixture.detectChanges();
+
+      expect(arcService.inviteStory).not.toHaveBeenCalled();
+      expect(element.textContent).toContain(
+        'Choose the Story from the list below.',
+      );
+    }));
   });
 });
