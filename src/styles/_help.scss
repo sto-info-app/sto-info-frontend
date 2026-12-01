@@ -117,23 +117,11 @@
   }
 }
 
-#help-guide-page,
-#help-topic-page {
-  .help-guide__breadcrumb {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-  }
-
-  .help-guide__summary {
-    margin-bottom: 1.5rem;
-    color: vars.$lcars-sunflower;
-  }
-
-  // A guide's video, under its summary. The still, the button holding it and
-  // the player that replaces it are one size, so pressing play swaps a picture
-  // for a video rather than resizing the page around it.
+// A guide's video, under its summary. The still, the button holding it and
+// the player that replaces it are one size, so pressing play swaps a picture
+// for a video rather than resizing the page around it. Included under an ID,
+// as the button sizing it takes back is.
+@mixin help-video {
   .help-video {
     max-width: 48rem;
     margin: 0 0 1.5rem;
@@ -178,6 +166,23 @@
     margin-top: 0.35rem;
     font-size: 0.85rem;
   }
+}
+
+#help-guide-page,
+#help-topic-page {
+  .help-guide__breadcrumb {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .help-guide__summary {
+    margin-bottom: 1.5rem;
+    color: vars.$lcars-sunflower;
+  }
+
+  @include help-video;
 
   .collapsible-section__content {
     max-width: 92%;
