@@ -537,7 +537,7 @@ describe('ArcStoryListComponent', () => {
       type('nothing like it');
 
       expect(fixture.componentInstance.foundNothing).toBe(true);
-      expect(element.textContent).toContain(
+      expect(element.querySelector('.field-hint output')?.textContent).toBe(
         'No published Story matches that title or link.',
       );
     }));
