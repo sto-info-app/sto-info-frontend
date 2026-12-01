@@ -26,6 +26,11 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Reports and moderation holds',
     summary:
       'Working the Reported Officers and Chat Reports queues, and keeping chat evidence with a moderation hold.',
+    video: {
+      videoId: 'eYCxHKL2E0A',
+      title:
+        'Reports and moderation holds on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'Members report to the site’s administrators in two queues: Reported Officers, for reports about a member, and Chat Reports, for a message reported in Fleet chat. A report changes nothing until a site administrator decides it.',
       'Moderation Holds keeps chat evidence past its ordinary deletion while a case is still open.',
@@ -104,6 +109,10 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Members and permissions',
     summary:
       'Finding an account, disabling or restoring it, making somebody a Storytime Curator, and granting or denying one permission at a time.',
+    video: {
+      videoId: '6mBmUZrjLPk',
+      title: 'Members and permissions on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'Manage Members is the site’s own directory of accounts: find one, see whether it is active or disabled and how many open reports name it, and disable or restore it. It reaches accounts nobody has reported, which the report queues do not.',
       'Manage Permissions gives one member a job without giving them the whole site: the Storytime Curator role, and single permissions granted or denied on top of whatever their role confers. The roles a Fleet Community hands out are a different thing, kept at the Community itself.',
@@ -160,6 +169,11 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Fleet disputes and investigations',
     summary:
       'Settling who owns a Community, suspending or closing what is in it, and looking into a Fleet’s imports with a purpose.',
+    video: {
+      videoId: 'mfsEnT5y3P8',
+      title:
+        'Fleet disputes and investigations on STO Info | Star Trek Online Info Help',
+    },
     requiresFeature: 'FLEET',
     whatItIsFor: [
       'Sometimes a Community’s Owner vanishes, two groups register the same Fleet, or a Community is reported. Members raise a dispute through Contact us; there is no dispute form on the site.',
@@ -227,6 +241,10 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Roster erasures',
     summary:
       'Erasing somebody’s roster data from every Fleet at their verified request, and how erasures come back after a restore.',
+    video: {
+      videoId: 'T7S1rDDPMLA',
+      title: 'Roster erasures on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'A Fleet’s roster imports record each member’s Character name, @handle and public comment. Anybody listed in any Fleet’s roster, with or without an STO Info account, can ask through Contact us for that to be erased. Roster Erasures is where you do it.',
       'An erasure anonymises rather than deletes. In every Fleet, every roster row naming them becomes “Erased member”, with a pseudonym in place of the handle and the comment emptied. Every stored roster file naming them is deleted, and every future import is scrubbed of them before it is stored.',
@@ -279,6 +297,10 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'The Security Log',
     summary:
       'What site administrators and the retention jobs did, when, to whom and why — and why every action asks you for a reason.',
+    video: {
+      videoId: 'a9gYgpiJPE4',
+      title: 'The Security Log on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'The Security Log is one feed of what site administrators did, and of what the site’s retention jobs did on their own: who, when, what, to whom or what, and why. It is the record a site administrator answers to. It also records each Storytime Character a creator copies from one of their Stories into another.',
       'It keeps nothing of its own. Each entry is read from the log that already holds it, and lasts as long as that log keeps it.',
@@ -331,6 +353,10 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Site Statistics',
     summary:
       'How many members there are and how many are active, sign-ups, what Storytime has published, how Fleet Communities and chat are growing, and what is waiting on you.',
+    video: {
+      videoId: 'M3zeeFXJHq8',
+      title: 'Site Statistics on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'Site Statistics is one page of the site’s numbers: members and how many of them are active, sign-ups, Storytime content published, Fleet Communities, Fleets and Armadas with their members, chat, applications and events, STO accounts and Characters recorded, news published, and the reports still waiting on a site administrator.',
       'Every figure is a count as of the moment the page was opened, and none names anybody. The page is for seeing how the site is doing, not for finding a member; Manage Members is for that.',
@@ -388,6 +414,10 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Scan Diagnostics',
     summary:
       'The file scanner’s health and alerts, failed jobs, pausing publication, why an upload was refused, rescanning published pictures, and making pictures private.',
+    video: {
+      videoId: 'EFSWB406e6c',
+      title: 'Scan Diagnostics on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'Every upload to STO Info is held back and scanned before anybody else can see it. Scan Diagnostics shows how that scanning is going and why an upload was refused.',
       'When something needs a person — uploads waiting too long, a silent or paused worker, old virus signatures, failed background jobs, or publication paused for too long — every site administrator is told in the site, and the page shows what is wrong.',
@@ -491,6 +521,11 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Switching features on and off',
     summary:
       'Fleet Communities, Storytime and Custom Tracking: switching each on or off for everybody, and what the environment allows beneath each.',
+    video: {
+      videoId: '855DyNRdZpI',
+      title:
+        'Switching features on and off on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'Fleet Communities, Storytime and Custom Tracking each have a switch. Off, the feature disappears for everybody, as though it did not exist: its pages say it is offline and its links leave the menus. Nothing it holds is deleted, and switching it on again brings it all back.',
       'Use it to keep a feature hidden until it is ready, or to take one offline quickly when something is wrong with it.',
@@ -531,6 +566,11 @@ const SITE_ADMIN_GUIDES: HelpGuide[] = [
     title: 'News, banners and notifications',
     summary:
       'Writing the site’s own news, scheduling a banner across every page, and sending a notice to everybody or to one member.',
+    video: {
+      videoId: 'O-vswRP30hs',
+      title:
+        'News, banners and notifications on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'Three ways to speak to the site’s members as the site. News is the public feed under News, for release notes and announcements. A banner is a line across the top of every page, for the time you choose. A notification goes into the inbox under Notifications, for everybody at once or for one member.',
       'None of these is a Fleet’s: a Community, Fleet or Armada writes its own news, and nothing it does reaches these pages.',

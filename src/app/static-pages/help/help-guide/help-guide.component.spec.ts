@@ -158,14 +158,31 @@ describe('HelpGuideComponent', () => {
     expect(
       fixture.nativeElement.querySelector('.help-video__poster .sr-only')
         ?.textContent,
-    ).toBe('Play the video: Finding a Fleet on STO Info');
+    ).toBe(
+      'Play the video: Finding a Fleet on STO Info | Star Trek Online Info Help',
+    );
   });
 
   it('should show no video for a guide without one', () => {
-    createComponent('roster-history-and-corrections');
+    // Every guide has a video at the moment, so take one away for the length
+    // of the test.
+    const guide = HELP_TOPICS.flatMap(topic => topic.guides).find(
+      candidate => candidate.slug === 'roster-history-and-corrections',
+    );
+    const video = guide?.video;
 
-    expect(component.guide?.slug).toBe('roster-history-and-corrections');
-    expect(fixture.nativeElement.querySelector('app-help-video')).toBeNull();
+    delete guide?.video;
+
+    try {
+      createComponent('roster-history-and-corrections');
+
+      expect(component.guide?.slug).toBe('roster-history-and-corrections');
+      expect(fixture.nativeElement.querySelector('app-help-video')).toBeNull();
+    } finally {
+      if (guide) {
+        guide.video = video;
+      }
+    }
   });
 
   // The videos are the site's own help, so no switch hides them.

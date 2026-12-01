@@ -98,28 +98,27 @@ describe('the Fleets topic (FC-050)', () => {
   });
 });
 
-describe('the Fleet guides’ videos', () => {
-  const withVideo = FLEETS_TOPIC.guides.filter(guide => guide.video);
+describe('the guides’ videos (sc-1531)', () => {
+  const guides = HELP_TOPICS.flatMap(topic => topic.guides);
 
-  // Every guide but one has its walk-through on the site's YouTube channel.
-  it('should give every Fleet guide a video but the roster history one', () => {
+  // Every guide, in every topic, has its walk-through on the site's YouTube
+  // channel.
+  it('should give every guide a video', () => {
     expect(
-      FLEETS_TOPIC.guides
-        .filter(guide => !guide.video)
-        .map(guide => guide.slug),
-    ).toEqual(['roster-history-and-corrections']);
+      guides.filter(guide => !guide.video).map(guide => guide.slug),
+    ).toEqual([]);
   });
 
-  it.each(withVideo.map(guide => [guide.slug, guide] as const))(
-    'gives %s a YouTube identifier and a title',
+  it.each(guides.map(guide => [guide.slug, guide] as const))(
+    'gives %s a YouTube identifier and its title on YouTube',
     (_slug, guide) => {
       expect(guide.video?.videoId).toMatch(/^[\w-]{11}$/);
-      expect(guide.video?.title).toMatch(/\S/);
+      expect(guide.video?.title).toMatch(/ \| Star Trek Online Info Help$/);
     },
   );
 
   it('should give no two guides the same video', () => {
-    const ids = withVideo.map(guide => guide.video?.videoId);
+    const ids = guides.map(guide => guide.video?.videoId);
 
     expect(new Set(ids).size).toBe(ids.length);
   });
