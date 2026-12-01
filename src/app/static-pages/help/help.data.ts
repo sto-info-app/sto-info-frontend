@@ -222,6 +222,10 @@ const COMMUNITY_TOPIC: HelpTopic = {
       title: 'What the registry is',
       summary:
         'The public directory of officers, and what a record actually shows.',
+      video: {
+        videoId: 's_c_1RrdpvE',
+        title: 'What the registry is on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('A directory of officers who chose to be in it', [
           'The Galactic Personnel Registry is a directory of STO Info members who have decided to make their record public. It is where you find other players, see the captains they command, and let them find you.',
@@ -261,6 +265,11 @@ const COMMUNITY_TOPIC: HelpTopic = {
       title: 'Putting your own record on the registry',
       summary:
         'Opting in, deciding what is shown account by account, and opting out again.',
+      video: {
+        videoId: 'GElEXdmkFEo',
+        title:
+          'Putting your own record on the registry on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Opt in from your profile', [
           'Go to your profile, edit your personal details, and turn on “Show me in the Galactic Personnel Registry”. The same switch is on the Account tab of Settings, saved as soon as you change it; the cog beside the registry on your profile, the registry itself and the Community page goes there. Your profile page tells you which way the switch is set at any time.',
@@ -296,6 +305,11 @@ const COMMUNITY_TOPIC: HelpTopic = {
       slug: 'finding-and-adding-friends',
       title: 'Finding and adding friends',
       summary: 'Sending, answering and withdrawing friend requests.',
+      video: {
+        videoId: 'RAizDutOGEk',
+        title:
+          'Finding and adding friends on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Finding somebody', [
           'Search the registry for a username, or search from the Friends page if you already know who you are looking for. Either way you land on their record.',
@@ -328,6 +342,11 @@ const COMMUNITY_TOPIC: HelpTopic = {
       title: 'Blocking and reporting',
       summary:
         'Two different tools: one for somebody you would rather not see, one for somebody breaking the rules.',
+      video: {
+        videoId: 'ILaui8w4oBI',
+        title:
+          'Blocking and reporting on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Blocking',
@@ -396,6 +415,11 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
       title: 'What Custom Tracking is',
       summary:
         'Fields you write yourself, and the three words the feature uses.',
+      video: {
+        videoId: 'r9_ZsRYu088',
+        title:
+          'What Custom Tracking is on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('The things the site does not know to ask about', [
           'STO Info records what every player has: accounts, captains, ranks, careers. Custom Tracking is for everything else — the reputations you are grinding, the builds you keep meaning to finish, which admiralty ships you have unlocked, how far through a campaign each captain is.',
@@ -435,6 +459,11 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
       title: 'Building what you track',
       summary:
         'Creating sections, tabs and fields, and the settings each kind of field brings with it.',
+      video: {
+        videoId: 'pLEjDBpNP_U',
+        title:
+          'Building what you track on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Choose accounts or captains first', [
           'Open Custom Tracking and stay on “What you track”. The strip at the top decides which of the two hierarchies you are building, and everything you add belongs to whichever one is selected.',
@@ -480,6 +509,11 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
       title: 'Filling in your records',
       summary:
         'Recording answers against an account or a captain, and how saving works.',
+      video: {
+        videoId: 'a0pgsHXnQQs',
+        title:
+          'Filling in your records on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Two ways to the same editor', [
           'From Custom Tracking, the “What you have recorded” panel lets you pick any account or captain and fill it in, with a search box for finding one when the list is long.',
@@ -519,6 +553,11 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
       title: 'Who can see what you track',
       summary:
         'What stays private, what publishing actually takes, and what deleting removes.',
+      video: {
+        videoId: 'oo4p1-14LgQ',
+        title:
+          'Who can see what you track on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Private until you say otherwise', [
           'Everything you build and everything you record is private. Every section, tab and field is created private, and each carries a Public or Private badge in the builder so you can see at a glance which it is.',
@@ -599,6 +638,10 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'What Storytime is',
       summary:
         'A short introduction to the feature and the handful of words it uses.',
+      video: {
+        videoId: 'QddNVVNsM6A',
+        title: 'What Storytime is on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'A home for your Star Trek and Star Trek Online fan fiction',
@@ -639,6 +682,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Finding something to read',
       summary:
         'Browsing, searching, and what the labels on a Story are telling you.',
+      video: {
+        videoId: 'rVvArgGinjc',
+        title:
+          'Finding something to read on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Start at the front page', [
           'The Storytime front page opens with the Spotlight — a Story or Arc somebody has picked out, with a note saying why. Underneath it are two lists: new Stories, and Stories written in recently.',
@@ -681,6 +729,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Reading and keeping your place',
       summary:
         'How your place is remembered, and what your library and reading lists are for.',
+      video: {
+        videoId: 'XYosy9utXPY',
+        title:
+          'Reading and keeping your place on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Reading a Chapter', [
           'A Chapter page shows the writing, with links to the Chapters either side of it so you can keep going without returning to the Story page. Each Chapter shows roughly how long it takes to read.',
@@ -725,6 +778,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       slug: 'joining-in',
       title: 'Comments, reactions and following',
       summary: 'The ways of saying something about what you have read.',
+      video: {
+        videoId: 'eIt4rAMMZD8',
+        title:
+          'Comments, reactions and following on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Reactions', [
           'A thumbs up or a thumbs down is the quickest thing you can leave. You hold one reaction per Story, Chapter or Character, and you can change or remove it at any time. The number shown is the thumbs up minus the thumbs down.',
@@ -750,6 +808,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Writing your first Story',
       summary:
         'From an empty draft to a published Story, and what each setting does.',
+      video: {
+        videoId: 't-0GMA87OAQ',
+        title:
+          'Writing your first Story on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Create the Story first',
@@ -815,6 +878,10 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Writing with Markdown',
       summary:
         'Everything the Storytime editor understands, and what it does with the rest.',
+      video: {
+        videoId: 'ESQo8Ynz7rU',
+        title: 'Writing with Markdown on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('What Markdown is doing here', [
           'Chapters, Story and Arc descriptions and Character biographies are all written as plain text with a few marks in it. Two asterisks around a word make it bold; a line starting with a hash is a heading. That is Markdown, and Storytime understands a deliberately small amount of it.',
@@ -841,6 +908,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Cast, crew and pictures',
       summary:
         'Giving your Story a cast list, crediting the people who helped, and adding images and video.',
+      video: {
+        videoId: 'cEJH8mgJLwM',
+        title:
+          'Cast, crew and pictures on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Your cast', [
           'A Story keeps its own list of Characters — your captain, your crew, the antagonist you keep bringing back. Each gets a name, a short biography and a picture if you have one.',
@@ -868,6 +940,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Writing with other people',
       summary:
         'Collaborators on a Story, and Arcs that gather Stories by several writers.',
+      video: {
+        videoId: '9uhkITJ5aLk',
+        title:
+          'Writing with other people on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Inviting a collaborator',
@@ -905,6 +982,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Ratings, reporting and safety',
       summary:
         'Rating your own work honestly, reporting something, and what happens if your work is removed.',
+      video: {
+        videoId: 'SPK15hvP6Aw',
+        title:
+          'Ratings, reporting and safety on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Rate your own work honestly',
@@ -964,6 +1046,11 @@ const STORYTIME_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Working the moderation queue',
     summary:
       'What a report is, what removing something does to the creator, and how appeals reach you.',
+    video: {
+      videoId: 'VjKRvDnWyFc',
+      title:
+        'Working the moderation queue on STO Info | Star Trek Online Info Help',
+    },
     requiresPermission: PERMISSIONS.STORYTIME_MODERATE,
     sections: [
       guideSection(
@@ -1011,6 +1098,10 @@ const STORYTIME_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Curating the Spotlight',
     summary:
       'How a selection is drafted, scheduled, published and withdrawn, and what readers see of it.',
+    video: {
+      videoId: '-vugTdNYoFo',
+      title: 'Curating the Spotlight on STO Info | Star Trek Online Info Help',
+    },
     requiresPermission: PERMISSIONS.STORYTIME_SPOTLIGHT_MANAGE,
     sections: [
       guideSection('What the Spotlight is for', [
@@ -1046,6 +1137,11 @@ const STORYTIME_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Looking after the tag list',
     summary:
       'The shared vocabulary creators pick from, and why changing a tag is never a private edit.',
+    video: {
+      videoId: 'HHAcMYLAcXU',
+      title:
+        'Looking after the tag list on STO Info | Star Trek Online Info Help',
+    },
     requiresPermission: PERMISSIONS.STORYTIME_TAG_MANAGE,
     sections: [
       guideSection('A tag is shared, not personal', [
@@ -1144,6 +1240,11 @@ const SETTINGS_TOPIC: HelpTopic = {
       title: 'Your settings, and what they are not',
       summary:
         'Where Settings is, how saving works, and how it differs from the STO accounts you record.',
+      video: {
+        videoId: 'OYkJpjC5PEs',
+        title:
+          'Your settings, and what they are not on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Where to find them', [
           'Sign in, open your Dashboard and choose Settings. Everything on the page is about how STO Info behaves for you, and nobody else sees any of it.',
@@ -1180,6 +1281,10 @@ const SETTINGS_TOPIC: HelpTopic = {
       title: 'Privacy Mode',
       summary:
         'Blurring private details on your own screen while you stream, share or record.',
+      video: {
+        videoId: 'q1uqAjJ3dSU',
+        title: 'Privacy Mode on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'What it blurs',
@@ -1215,6 +1320,10 @@ const SETTINGS_TOPIC: HelpTopic = {
       title: 'The Captain’s Log',
       summary:
         'Keeping a journal of Captain’s entries for your profile and Personal entries for yourself.',
+      video: {
+        videoId: 'maR0FjJkb-E',
+        title: 'The Captain’s Log on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Two kinds of entry',
@@ -1264,6 +1373,10 @@ const SETTINGS_TOPIC: HelpTopic = {
       title: 'Staying signed in',
       summary:
         'The login inactivity timeout, and the warning before it runs out.',
+      video: {
+        videoId: 'mFj2_4VBjzs',
+        title: 'Staying signed in on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('How long you can be away', [
           `Login inactivity timeout, under Security on the Account tab, is how long you can be idle before STO Info signs you out: ${SESSION_TIMEOUT_CHOICES}.`,
@@ -1282,6 +1395,10 @@ const SETTINGS_TOPIC: HelpTopic = {
       slug: 'dates-and-times',
       title: 'Dates and times',
       summary: 'Which clock STO Info shows every date and time by.',
+      video: {
+        videoId: 'E7ga5Ep7hcw',
+        title: 'Dates and times on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Show dates and times in', [
           'Every date and time on STO Info is shown in one zone, which you choose under Dates and times, on the Account tab. Left on “Automatically”, it follows whichever device you are using, which is what most people want.',
@@ -1302,6 +1419,10 @@ const SETTINGS_TOPIC: HelpTopic = {
       title: 'Chat settings',
       summary:
         'The Chat tab of Settings: who sees you online, appearing offline, and typing.',
+      video: {
+        videoId: 'OcXkzK75i94',
+        title: 'Chat settings on STO Info | Star Trek Online Info Help',
+      },
       requiresFeature: 'CHAT',
       sections: [
         guideSection(
@@ -1333,6 +1454,10 @@ const SETTINGS_TOPIC: HelpTopic = {
       slug: 'fleet-settings',
       title: 'Fleet settings',
       summary: 'The Fleet tab of Settings, control by control.',
+      video: {
+        videoId: '42d1mc8zVxw',
+        title: 'Fleet settings on STO Info | Star Trek Online Info Help',
+      },
       requiresFeature: 'FLEET',
       sections: [
         guideSection('Read Fleet roster exports as', [
@@ -1348,6 +1473,11 @@ const SETTINGS_TOPIC: HelpTopic = {
       title: 'What you are notified about',
       summary:
         'The notices STO Info sends you, switching each kind off, and the ones no switch stops.',
+      video: {
+        videoId: '0XfbxmCBGHM',
+        title:
+          'What you are notified about on STO Info | Star Trek Online Info Help',
+      },
       requiresFeature: 'FLEET',
       sections: [
         guideSection('Where notices arrive', [
@@ -1398,6 +1528,10 @@ const SETTINGS_TOPIC: HelpTopic = {
       title: 'Email notifications',
       summary:
         'Which notices can also come by email, how often, and how to stop them.',
+      video: {
+        videoId: 'qlO0Kel_ECM',
+        title: 'Email notifications on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Switching them on', [
           'Email notifications, on the Notifications tab of Settings, has a switch for each kind of notice that can come by email. Emails go to the address you signed up with.',

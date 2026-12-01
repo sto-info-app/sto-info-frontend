@@ -69,8 +69,9 @@ const FLEET_BASICS_GUIDES: HelpGuide[] = [
     summary:
       'The three kinds of record, how they fit together, and why two records can share one name.',
     video: {
-      videoId: '2bCryZ1EzLA',
-      title: 'Communities, Fleets and Armadas on STO Info',
+      videoId: 'Nv9rVh-UL4E',
+      title:
+        'Communities, Fleets and Armadas on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: {
       paragraphs: [
@@ -135,8 +136,8 @@ const FLEET_BASICS_GUIDES: HelpGuide[] = [
     summary:
       'Searching the three directories, reading a record, and following a Community.',
     video: {
-      videoId: 'v0ZLFFfK8HY',
-      title: 'Finding a Fleet on STO Info',
+      videoId: 'E-LEiKTnEnU',
+      title: 'Finding a Fleet on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'The Fleet Directory lists the public Communities, Fleets and Armadas recorded here. Use it to find a group to join, to look a Fleet up before you register it, or to tell two records of the same name apart.',
@@ -218,8 +219,9 @@ const FLEET_BASICS_GUIDES: HelpGuide[] = [
     summary:
       'Registering your Community first, then its Fleets and Armadas, confirming a Fleet nobody here runs, and changing a record afterwards.',
     video: {
-      videoId: 'n-Am1MdMdn0',
-      title: 'Registering a Community, Fleet or Armada on STO Info',
+      videoId: '0cxo-CRhVu8',
+      title:
+        'Registering a Community, Fleet or Armada on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'Registering puts your group on the site: a Community first, as your umbrella, then the Fleets and Armadas it holds. It is a record, not a claim: nothing checks it against the game.',
@@ -298,8 +300,9 @@ const FLEET_BASICS_GUIDES: HelpGuide[] = [
     summary:
       'Who runs a Community, Fleet or Armada, handing a Community over, closing a record, and what a suspension means.',
     video: {
-      videoId: 'pxaHmQMQK6g',
-      title: 'Fleet roles, ownership and closing on STO Info',
+      videoId: 'uX5-LYpPW9g',
+      title:
+        'Fleet roles, ownership and closing on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'Every Community, Fleet and Armada is run through the same four fixed roles. Nobody can invent a role, and a rank in the game never gives anybody one here. This guide covers what each role may do, handing a Community over, and closing a record.',
@@ -395,8 +398,9 @@ const FLEET_MEMBERSHIP_GUIDES: HelpGuide[] = [
     summary:
       'Recording which Fleet a Character is in, answering a Fleet’s question about it, and how that differs from a roster, membership and following.',
     video: {
-      videoId: '7v7nn2oqVog',
-      title: 'Your Characters and their Fleets on STO Info',
+      videoId: 'afWcwAHi6Gs',
+      title:
+        'Your Characters and their Fleets on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: {
       paragraphs: [
@@ -477,8 +481,9 @@ const FLEET_MEMBERSHIP_GUIDES: HelpGuide[] = [
     summary:
       'How a Fleet recruits, joining or applying with a Character, invitations, and running recruitment.',
     video: {
-      videoId: '8XXYX08mhL0',
-      title: 'Joining and applying to a Fleet on STO Info',
+      videoId: 'qOoNUfiGhm8',
+      title:
+        'Joining and applying to a Fleet on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'Recruitment is how you become a member of a Fleet on STO Info: an approved member, who can see what the Fleet keeps for its members. Every way in, whether joining, applying or accepting an invitation, is made with one of your Characters.',
@@ -591,8 +596,9 @@ const FLEET_MEMBERSHIP_GUIDES: HelpGuide[] = [
     summary:
       'How a Community’s Fleets join and leave an Armada, where each sits, and what belonging to one gives a Fleet’s members.',
     video: {
-      videoId: '_y873nBi1uo',
-      title: 'Armadas on STO Info: joining, placing and leaving',
+      videoId: 'GpgdMgust4I',
+      title:
+        'Armadas on STO Info: joining, placing and leaving | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'An Armada is a group of allied Fleets from one Community, arranged the way Star Trek Online arranges them: one Alpha, up to three Betas, and up to three Gammas under each Beta. It is optional: a Community holds its Fleets directly, and an Armada groups some of them.',
@@ -673,8 +679,9 @@ const FLEET_MEMBERSHIP_GUIDES: HelpGuide[] = [
     summary:
       'The tier of each of a Fleet’s holdings, recorded by hand, and who sees what.',
     video: {
-      videoId: '8mXf8U-q56s',
-      title: 'Recording Fleet holdings on STO Info',
+      videoId: 'pvpASXA6TXk',
+      title:
+        'Recording Fleet holdings on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'The Holdings tab shows how far a Fleet has got with each of its holdings, from the Fleet Starbase to the Fleet Colony World, track by track.',
@@ -733,8 +740,8 @@ const FLEET_COMMUNICATION_GUIDES: HelpGuide[] = [
     summary:
       'A Community’s, Fleet’s or Armada’s own news, its activity feed, and which things reach you as a notice instead.',
     video: {
-      videoId: 'c11c6f5VuYg',
-      title: 'Fleet news and activity on STO Info',
+      videoId: 'P6qpRLtdwps',
+      title: 'Fleet news and activity on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'Every Community, Fleet and Armada has news of its own: posts its writers publish for the people they choose. Beside it runs an activity feed, a quiet record of what has happened there, such as a post published, an event added or a member joining.',
@@ -813,8 +820,9 @@ const FLEET_COMMUNICATION_GUIDES: HelpGuide[] = [
     summary:
       'Scheduling events, answering them as a Character, places and waitlists, reminders and attendance.',
     video: {
-      videoId: '4X42Wy5eZ8k',
-      title: 'Fleet events on STO Info: scheduling, answering, reminders',
+      videoId: 'hKfQj6l97_8',
+      title:
+        'Fleet events on STO Info: scheduling, answering, reminders | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'Every Community, Fleet and Armada has a calendar. An event can happen once or repeat, is shown to the people it is for, and lets them say whether they are coming. It can carry a link, such as a Discord event, but what happens on the night happens in the game.',
@@ -896,8 +904,9 @@ const FLEET_COMMUNICATION_GUIDES: HelpGuide[] = [
       'Channels for your Fleet, Armada and Community, direct messages between friends, and what chat does with what you write.',
     requiresFeature: 'CHAT',
     video: {
-      videoId: 'QrojAE8bXa0',
-      title: 'Fleet chat on STO Info: channels, mentions, replies, reports',
+      videoId: '1ydgMM_xd8c',
+      title:
+        'Fleet chat on STO Info: channels, mentions, replies, reports | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'Chat is live conversation for the people in a Fleet, its Armada and its Community, and between friends. It is for talking now: you can read back the last four hours, and nothing older.',
@@ -972,8 +981,9 @@ const FLEET_COMMUNICATION_GUIDES: HelpGuide[] = [
     summary:
       'What Fleet Community keeps and for how long, and the difference between removing something and having it erased.',
     video: {
-      videoId: 'TOg_KDgn39s',
-      title: 'How long things are kept on STO Info',
+      videoId: '9e_s1paJMoM',
+      title:
+        'How long things are kept on STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'Fleet Community keeps some things for a set time and then forgets them, on a daily schedule that runs even while Fleet Community is switched off. This guide gives the times, and explains what you can remove yourself and what has to be asked for.',
@@ -1050,8 +1060,9 @@ const FLEET_COMMUNICATION_GUIDES: HelpGuide[] = [
     summary:
       'What you see when something is removed or taken down, a report is decided, or a Fleet, a membership or a registration is dealt with.',
     video: {
-      videoId: 'yUjq8O8juSA',
-      title: 'When a moderator acts on STO Info: suspensions explained',
+      videoId: 'VRb70z4UvwU',
+      title:
+        'When a moderator acts on STO Info: suspensions explained | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'Two kinds of people can step in. A Community’s, Fleet’s or Armada’s own Owner and Admins look after it. The site’s administrators look after the whole of STO Info, and settle what a Fleet cannot settle for itself. This guide describes what their actions look like from where you stand.',
@@ -1133,8 +1144,9 @@ const FLEET_ROSTER_GUIDES: HelpGuide[] = [
     summary:
       'Checking a Star Trek Online roster export, importing it into a Fleet, recording the Fleet’s former names, and what is kept.',
     video: {
-      videoId: 'Z74dCYe7aus',
-      title: 'Importing a Star Trek Online roster export into STO Info',
+      videoId: 'KQW31MJJnhU',
+      title:
+        'Importing a Star Trek Online roster export into STO Info | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'A roster export is the file Star Trek Online writes listing a Fleet’s members: each Character and @handle, with their level, class, rank, contribution total, Join Date, Last Active date and public comment.',
@@ -1208,6 +1220,11 @@ const FLEET_ROSTER_GUIDES: HelpGuide[] = [
     title: 'Roster history and corrections',
     summary:
       'How imported exports become a history of joins, departures, renames and rank changes, and how that history is corrected.',
+    video: {
+      videoId: 'l_LzvC6sBb8',
+      title:
+        'Roster history and corrections on STO Info | Star Trek Online Info Help',
+    },
     whatItIsFor: [
       'The History tab lines a Fleet’s exports up in the order they were taken, and says what changed between each one and the next: who joined, rejoined or left, who was renamed, whose rank or Join Date changed, and how much contribution totals rose.',
       'It is only as exact as the exports. Nothing is dated more precisely than the two exports it lies between.',
@@ -1282,8 +1299,9 @@ const FLEET_ROSTER_GUIDES: HelpGuide[] = [
     summary:
       'The reports a Fleet offers, what each can and cannot say, who sees them, and downloading them.',
     video: {
-      videoId: 'ughW8NoHs-M',
-      title: 'Fleet reports on STO Info: growth, activity, tenure and more',
+      videoId: 'pAPT0ENyIpc',
+      title:
+        'Fleet reports on STO Info: growth, activity, tenure and more | Star Trek Online Info Help',
     },
     whatItIsFor: [
       'The Reports tab turns a Fleet’s records into tables and charts. Five are built from its roster history — Growth, Activity, Tenure, Ranks and Contribution — and three from what the Fleet does on STO Info: Attendance, Recruitment and Holdings.',
