@@ -283,7 +283,10 @@ jobs:
               "APP_FRONTEND_URL": "http://localhost:4200",
               "APP_TITLE": "STO Info (E2E)",
               "AUTH_SALT_ROUNDS": "10",
-              "AUTH_TOKEN_EXPIRES_IN": "3600",
+              # Longer than a whole run. Every case loads one saved sign-in,
+              # and once a browser refreshes it, two minutes before expiry,
+              # the saved refresh token is revoked for every later case.
+              "AUTH_TOKEN_EXPIRES_IN": "10800",
               "AUTH_REFRESH_TOKEN_EXPIRES_IN": "14400",
               "DB_TYPE": "postgres",
               "DB_HOST": "localhost",
