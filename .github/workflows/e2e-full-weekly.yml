@@ -176,9 +176,34 @@ jobs:
           with open(path, "w", encoding="utf-8") as handle:
               handle.write(secret["dbPassword"])
           os.chmod(path, 0o600)
+
+          # The backend's three R2 key pairs. The run points R2 at a local
+          # MinIO (see the next step), where each pair becomes a user, so
+          # each must meet MinIO's minimum lengths, and one access key cannot
+          # carry two secrets.
+          pairs = {}
+          for name in ("Gated", "Quarantine", "Exports"):
+              access = secret.get(f"cloudflareR2{name}AccessKey")
+              secret_key = secret.get(f"cloudflareR2{name}Secret")
+              if not access or not secret_key:
+                  print(f"AWS secret is missing the {name.lower()} R2 key pair")
+                  sys.exit(1)
+              print(f"::add-mask::{secret_key}")
+              if len(access) < 3 or len(secret_key) < 8:
+                  print(f"The {name.lower()} R2 key pair is too short for MinIO")
+                  sys.exit(1)
+              if pairs.setdefault(access, secret_key) != secret_key:
+                  print(f"The {name.lower()} R2 access key has another secret too")
+                  sys.exit(1)
+
+          path = os.path.join(os.environ["RUNNER_TEMP"], "e2e-r2-users")
+          with open(path, "w", encoding="utf-8") as handle:
+              for access, secret_key in pairs.items():
+                  handle.write(f"{access}\t{secret_key}\n")
+          os.chmod(path, 0o600)
           PY
 
-      - name: Start Postgres and Redis
+      - name: Start Postgres, Redis and MinIO
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -209,7 +234,11 @@ jobs:
           pull public.ecr.aws/docker/library/postgres:18
           sleep 2
           pull public.ecr.aws/docker/library/redis:7
-          docker rm -f e2e-postgres e2e-redis >/dev/null 2>&1 || true
+          sleep 2
+          # The release the backend's operations rehearsal runs.
+          minio_image=quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+          pull "$minio_image"
+          docker rm -f e2e-postgres e2e-redis e2e-minio >/dev/null 2>&1 || true
           password="$(cat "$RUNNER_TEMP/e2e-db-password")"
           docker run -d --name e2e-postgres \
             -e POSTGRES_USER=postgres \
@@ -237,6 +266,40 @@ jobs:
             psql -U postgres -d sto_info_e2e -v ON_ERROR_STOP=1 \
             -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp";' \
             -c 'CREATE SCHEMA IF NOT EXISTS sto_info_app;'
+
+          # Stands in for R2. Since Fleet Community merged into the backend
+          # (22 November 2026), its restore check (FC-042) reads the ledgers
+          # in the quarantine bucket before the API starts, and waits for as
+          # long as it cannot. A local MinIO, as in the local stack, keeps
+          # the run off the real buckets: the check writes markers there.
+          minio_root=e2e-minio-root
+          minio_password="$(openssl rand -hex 24)"
+          docker run -d --name e2e-minio \
+            -e MINIO_ROOT_USER="$minio_root" \
+            -e MINIO_ROOT_PASSWORD="$minio_password" \
+            -p 127.0.0.1:9000:9000 \
+            "$minio_image" server /data
+          ready=0
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9000/minio/health/ready >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "MinIO did not become ready"
+            exit 1
+          fi
+          docker exec e2e-minio \
+            mc alias set e2e http://127.0.0.1:9000 "$minio_root" "$minio_password" >/dev/null
+          unset minio_password
+          docker exec e2e-minio mc mb e2e/e2e-uploads e2e/e2e-quarantine e2e/e2e-exports
+          while IFS=$'\t' read -r access secret_key; do
+            docker exec e2e-minio mc admin user add e2e "$access" "$secret_key" >/dev/null
+            docker exec e2e-minio \
+              mc admin policy attach e2e readwrite --user "$access" >/dev/null
+          done < "$RUNNER_TEMP/e2e-r2-users"
 
       - name: Write the backend environment
         env:
@@ -283,10 +346,10 @@ jobs:
               "AWS_SNS_TOPIC_ARN": "arn:aws:sns:eu-west-2:000000000000:e2e-unused",
               "AWS_SES_CONFIGURATION_SET": "e2e-unused",
               "REDIS_URL": "redis://127.0.0.1:6379/1",
-              "CLOUDFLARE_R2_ENDPOINT": "https://e9be4b9275b59dc0d7bdb2ac133cce30.r2.cloudflarestorage.com",
-              "CLOUDFLARE_R2_BUCKET_NAME": "stoi-uploads",
-              "CLOUDFLARE_R2_QUARANTINE_BUCKET_NAME": "stoi-quarantine",
-              "CLOUDFLARE_R2_EXPORTS_BUCKET_NAME": "stoi-exports",
+              "CLOUDFLARE_R2_ENDPOINT": "http://127.0.0.1:9000",
+              "CLOUDFLARE_R2_BUCKET_NAME": "e2e-uploads",
+              "CLOUDFLARE_R2_QUARANTINE_BUCKET_NAME": "e2e-quarantine",
+              "CLOUDFLARE_R2_EXPORTS_BUCKET_NAME": "e2e-exports",
               "CLOUDFLARE_CDN_ROOT_URL": "https://cdn.startrekonline.info",
               "CLOUDFLARE_IMAGES_HASH": "jQ0uSdJ3ty-KasNpXGxyuA",
               "MAX_IMAGE_SIZE_IN_BYTES": "10485760",
@@ -443,5 +506,5 @@ jobs:
           if [ -f reports/playwright/backend.pid ]; then
             kill "$(cat reports/playwright/backend.pid)" || true
           fi
-          docker rm -f e2e-postgres e2e-redis >/dev/null 2>&1 || true
-          rm -f sto-info-backend/config/environments/.env "$RUNNER_TEMP/e2e-db-password"
+          docker rm -f e2e-postgres e2e-redis e2e-minio >/dev/null 2>&1 || true
+          rm -f sto-info-backend/config/environments/.env "$RUNNER_TEMP/e2e-db-password" "$RUNNER_TEMP/e2e-r2-users"
