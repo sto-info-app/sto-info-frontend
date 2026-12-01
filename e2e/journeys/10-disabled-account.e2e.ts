@@ -25,6 +25,10 @@ test(
   'CT-10 disabling the account withdraws everything it published',
   { tag: '@high' },
   async ({ browser, tracking }) => {
+    // Each backend support command starts the backend afresh, which takes
+    // most of a minute in CI, and this case runs four. With the tidy-up that
+    // leaves too little of the usual three minutes.
+    test.slow();
     backend.setDisabled(member.email, 'off');
 
     try {
