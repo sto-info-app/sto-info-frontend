@@ -278,6 +278,8 @@ jobs:
               "REDIS_URL": "redis://127.0.0.1:6379/1",
               "CLOUDFLARE_R2_ENDPOINT": "https://example.invalid",
               "CLOUDFLARE_R2_BUCKET_NAME": "e2e-unused",
+              "CLOUDFLARE_R2_QUARANTINE_BUCKET_NAME": "e2e-unused",
+              "CLOUDFLARE_R2_EXPORTS_BUCKET_NAME": "e2e-unused",
               "CLOUDFLARE_CDN_ROOT_URL": "https://example.invalid",
               "CLOUDFLARE_IMAGES_HASH": "e2e",
               "MAX_IMAGE_SIZE_IN_BYTES": "10485760",
