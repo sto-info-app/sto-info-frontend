@@ -6,7 +6,9 @@ import { AuthService } from '../core/auth/auth.service';
 import { NewsService } from '../news/news.service';
 import { FleetConfigurationService } from '../shared/services/fleet-configuration.service';
 import { RoutingService } from '../shared/services/routing.service';
+import { HelpGuideVideo } from '../static-pages/help/help.models';
 import { HomeComponent } from './home.component';
+import { WELCOME_VIDEO } from './welcome-video.constants';
 
 describe('HomeComponent', () => {
   let component: HomeComponent;
@@ -112,6 +114,66 @@ describe('HomeComponent', () => {
     );
     expect(community).toBeTruthy();
     expect(routingServiceMock.getLink).toHaveBeenCalledWith('community');
+  });
+
+  describe('the welcome video', () => {
+    const video = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('#home-welcome-video');
+
+    beforeEach(() => {
+      authServiceMock.isAuthenticated$ = of(false);
+    });
+
+    it('should show visitors the welcome video', () => {
+      createComponent();
+
+      expect(component.welcomeVideo).toBe(WELCOME_VIDEO);
+      expect(video()?.querySelector('app-help-video')).not.toBeNull();
+    });
+
+    it('should show visitors nothing while the video has no ID', () => {
+      fixture = TestBed.createComponent(HomeComponent);
+      component = fixture.componentInstance;
+      (component as { welcomeVideo: HelpGuideVideo }).welcomeVideo = {
+        videoId: '',
+        title: 'Welcome to STO Info',
+      };
+      fixture.detectChanges();
+
+      expect(video()).toBeNull();
+    });
+
+    it('should show visitors the video in the guides’ player once it has an ID', () => {
+      fixture = TestBed.createComponent(HomeComponent);
+      component = fixture.componentInstance;
+      (component as { welcomeVideo: HelpGuideVideo }).welcomeVideo = {
+        videoId: 'abcdefghijk',
+        title: 'Welcome to STO Info',
+      };
+      fixture.detectChanges();
+
+      const player = video()?.querySelector('app-help-video');
+
+      expect(player).not.toBeNull();
+      expect(player?.textContent).toContain(
+        'Play the video: Welcome to STO Info',
+      );
+      // Nothing is loaded from YouTube until the visitor presses play.
+      expect(video()?.querySelector('iframe')).toBeNull();
+    });
+
+    it('should not show members the video', () => {
+      authServiceMock.isAuthenticated$ = of(true);
+      fixture = TestBed.createComponent(HomeComponent);
+      component = fixture.componentInstance;
+      (component as { welcomeVideo: HelpGuideVideo }).welcomeVideo = {
+        videoId: 'abcdefghijk',
+        title: 'Welcome to STO Info',
+      };
+      fixture.detectChanges();
+
+      expect(video()).toBeNull();
+    });
   });
 
   it('should delegate route link generation to routing service', () => {

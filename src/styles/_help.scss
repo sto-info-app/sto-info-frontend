@@ -117,10 +117,11 @@
   }
 }
 
-// A guide's video, under its summary. The still, the button holding it and
-// the player that replaces it are one size, so pressing play swaps a picture
-// for a video rather than resizing the page around it. Included under an ID,
-// as the button sizing it takes back is.
+// A guide's video, under its summary, and the welcome video on the
+// homepage. The still, the button holding it and the player that replaces it
+// are one size, so pressing play swaps a picture for a video rather than
+// resizing the page around it. Included under an ID, as the button sizing it
+// takes back is.
 @mixin help-video {
   .help-video {
     max-width: 48rem;
@@ -200,4 +201,13 @@
   padding-left: 0.75rem;
   border-left: 0.35rem solid vars.$lcars-tangerine;
   font-style: italic;
+}
+
+// The homepage's welcome video, in the same player as a guide's.
+#home-welcome-video {
+  @include help-video;
+
+  .help-video {
+    margin: 1rem 0 1.5rem;
+  }
 }
