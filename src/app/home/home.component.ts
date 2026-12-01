@@ -22,6 +22,8 @@ import {
 import { FleetConfigurationService } from '../shared/services/fleet-configuration.service';
 import { observeInZone } from '../shared/rxjs/observe-in-zone.operator';
 import { RoutingService } from '../shared/services/routing.service';
+import { HelpVideoComponent } from '../static-pages/help/help-video/help-video.component';
+import { WELCOME_VIDEO } from './welcome-video.constants';
 
 @Component({
   selector: 'app-home',
@@ -34,6 +36,7 @@ import { RoutingService } from '../shared/services/routing.service';
     LcarsInformationMessageComponent,
     NewsCardComponent,
     CollapsibleSectionComponent,
+    HelpVideoComponent,
   ],
 })
 export class HomeComponent implements OnDestroy {
@@ -42,6 +45,9 @@ export class HomeComponent implements OnDestroy {
   appRoutes = APP_ROUTES;
   appRouteTitles = APP_ROUTE_TITLES;
   recentNews: NewsPost[] = [];
+
+  /** The welcome video for visitors; shown only once it has an ID. */
+  readonly welcomeVideo = WELCOME_VIDEO;
   newsLoading = true;
   newsError = false;
 

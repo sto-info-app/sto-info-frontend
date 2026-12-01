@@ -7,6 +7,11 @@
       across multiple accounts, STO Info can help you keep everything organised
       in one place.
     </p>
+    @if (welcomeVideo.videoId) {
+      <div id="home-welcome-video">
+        <app-help-video [video]="welcomeVideo" />
+      </div>
+    }
     <div class="buttons-row">
       <a
         [routerLink]="getRouteLink(appRoutes.LOGIN)"
