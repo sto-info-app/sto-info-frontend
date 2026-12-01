@@ -322,9 +322,11 @@ A manual run has to name the backend revision. A scheduled run reads the
 `E2E_BACKEND_REF` repository variable and stops if that variable is empty.
 The same secrets as the frequent workflow are required, and `E2E_IMAGES`
 must be `on`. The scan is Chromium only. It selects `@high`, `@weekly`, and
-`@external`. A retry that then passes, or a skipped test, fails the job, so
-a picture case that did not upload is a failed scan. Local
-`npm run e2e:weekly` does not select `@external` and does not use this rule.
+`@external`, and leaves out `@pictures` for now: an upload waits in
+quarantine for the file-scan worker, which the workflow does not run yet, so
+no picture case can finish there. A retry that then passes, or a skipped
+test, fails the job. Local `npm run e2e:weekly` does not select `@external`
+and does not use this rule.
 
 ## External cases
 
@@ -344,7 +346,8 @@ Picture cases are skipped unless `E2E_IMAGES=on`. A skip there is the
 expected result of a local run that has not opted in. The weekly workflow
 sets the flag and fails the job if any selected test is skipped. The mail
 and picture cases are tagged `@external`, so `npm run e2e:weekly` leaves
-them out.
+them out. The picture cases are also tagged `@pictures`, which the weekly
+workflow leaves out until it runs the file-scan worker.
 
 ## No test-only attributes
 

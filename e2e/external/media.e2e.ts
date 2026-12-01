@@ -32,7 +32,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 test(
   'MEDIA-01 a personnel picture and a character picture can be cropped and replaced',
-  { tag: '@external' },
+  { tag: ['@external', '@pictures'] },
   async ({ page }) => {
     test.setTimeout(600_000);
 
