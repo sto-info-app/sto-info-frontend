@@ -31,16 +31,20 @@ test(
       page.getByRole('button', { name: 'Create', exact: true }),
     ).toBeDisabled();
 
-    await page.getByLabel('Platform', { exact: true }).selectOption({
-      label: 'PlayStation',
-    });
+    await page
+      .getByRole('combobox', { name: 'Platform', exact: true })
+      .selectOption({
+        label: 'PlayStation',
+      });
     const playstation = await launcherNames(page);
     expect(playstation.some(name => /steam|epic|arc/i.test(name))).toBe(false);
     expect(playstation.length).toBeGreaterThan(0);
 
-    await page.getByLabel('Platform', { exact: true }).selectOption({
-      label: 'Windows',
-    });
+    await page
+      .getByRole('combobox', { name: 'Platform', exact: true })
+      .selectOption({
+        label: 'Windows',
+      });
     const windows = await launcherNames(page);
     expect(windows.some(name => /steam/i.test(name))).toBe(true);
 

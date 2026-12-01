@@ -33,7 +33,10 @@ export async function choosePlatformAndLauncher(page: Page): Promise<{
   platform: string;
   launcher: string;
 }> {
-  const platform = page.getByLabel('Platform', { exact: true });
+  const platform = page.getByRole('combobox', {
+    name: 'Platform',
+    exact: true,
+  });
 
   await expect
     .poll(async () => platform.locator('option').count())
