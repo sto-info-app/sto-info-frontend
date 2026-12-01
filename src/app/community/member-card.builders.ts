@@ -327,7 +327,9 @@ function buildRegistryActions(
           key: MEMBER_CARD_ADD_FRIEND,
           label: 'Add Friend',
           colourClass: 'green',
-          ariaLabel: `Add ${username} as a friend`,
+          // Starts with the visible label, as the others do: axe 4.14
+          // flags a name that leaves out the words on the button.
+          ariaLabel: `Add Friend ${username}`,
         },
         buildBlockAction(username),
       ];

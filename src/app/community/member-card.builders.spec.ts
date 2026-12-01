@@ -284,10 +284,34 @@ describe('memberCardBuilders', () => {
         );
 
         expect(card.actions.map(action => action.ariaLabel)).toEqual([
-          'Add captain.picard as a friend',
+          'Add Friend captain.picard',
           'Block captain.picard',
         ]);
       });
+    });
+  });
+
+  // WCAG 2.5.3 Label in Name: a speech user says what they see, so each
+  // button's accessible name must contain its visible label.
+  describe('label in name', () => {
+    it.each([
+      RelationshipStatus.NONE,
+      RelationshipStatus.REQUEST_RECEIVED,
+      RelationshipStatus.FRIENDS,
+    ])('should name each %s action with its visible label', status => {
+      const card = buildRegistryMemberCard(
+        withRelationship(status),
+        true,
+        undefined,
+        true,
+      );
+
+      expect(card.actions.length).toBeGreaterThan(0);
+      for (const action of card.actions) {
+        expect(action.ariaLabel.toLowerCase()).toContain(
+          action.label.toLowerCase(),
+        );
+      }
     });
   });
 

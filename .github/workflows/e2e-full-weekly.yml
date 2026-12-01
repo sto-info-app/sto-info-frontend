@@ -285,6 +285,8 @@ jobs:
               "REDIS_URL": "redis://127.0.0.1:6379/1",
               "CLOUDFLARE_R2_ENDPOINT": "https://e9be4b9275b59dc0d7bdb2ac133cce30.r2.cloudflarestorage.com",
               "CLOUDFLARE_R2_BUCKET_NAME": "stoi-uploads",
+              "CLOUDFLARE_R2_QUARANTINE_BUCKET_NAME": "stoi-quarantine",
+              "CLOUDFLARE_R2_EXPORTS_BUCKET_NAME": "stoi-exports",
               "CLOUDFLARE_CDN_ROOT_URL": "https://cdn.startrekonline.info",
               "CLOUDFLARE_IMAGES_HASH": "jQ0uSdJ3ty-KasNpXGxyuA",
               "MAX_IMAGE_SIZE_IN_BYTES": "10485760",
