@@ -16,17 +16,29 @@ Use overrides when:
 
 ## Active overrides
 
-| Override key                | Forced version | Scope                    | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| --------------------------- | -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `glob@>=9.0.0 <14.0.2`      | `^14.0.6`      | Vulnerable versions only | GHSA-3g3m-2fjr-6pw4 (moderate; an aborted glob walk keeps traversing the filesystem) covers every `glob` from `9.0.0` to `14.0.1` and was not backported. `test-exclude@7.0.2` (under `babel-plugin-istanbul`) asks for `glob@^10`, and `@jest/reporters`, `jest-config` and `jest-runtime` `30.5.2` for `glob@^13`. Added 2026-11-13. Dev tree only.                                                                                                                                                                                                     |
-| `minimatch@>=7.0.0 <11.0.1` | `^11.0.9`      | Vulnerable versions only | GHSA-g3hv-75wg-m249 (moderate; denial of service through pattern-part amplification) covers `minimatch` `7.0.0` to `11.0.0` and was not backported to 9.x or 10.x. `eslint@10.14.0`, `@eslint/config-array`, `@typescript-eslint/typescript-estree@8.72.2`, `test-exclude` and `@stryker-mutator/core@10.1.1` all ask for `minimatch@^10`. `serve-handler` keeps its own `minimatch@3.1.5`, which is outside the advisory and outside the key's range. Added 2026-11-13; raised from `^11.0.8` on 2026-11-24 to track the current release. Dev tree only. |
-| `qs`                        | `6.17.1`       | Global                   | `typed-rest-client@2.3.1`, which `@stryker-mutator/core@10.1.1` still pins, exact-pins `qs@6.15.1` (GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw; vulnerable up to `6.16.0`). `typed-rest-client@3` has moved to `qs@^6.16.0` on its own. Raised from `6.17.0` on 2026-11-13 to track the current release. Dev tree only.                                                                                                                                                                                           |
+| Override key                | Forced version | Scope                    | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------- | -------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glob@>=9.0.0 <14.0.6`      | `^14.0.6`      | Vulnerable versions only | GHSA-3g3m-2fjr-6pw4 (moderate; an aborted glob walk keeps traversing the filesystem) covers `glob` `9.0.0` to `13.0.6` and `14.0.0` to `14.0.1`. GHSA-qxr8-q827-836c (moderate, published 2026-12-01; `ignore` patterns skip the brace-expansion limit) covers `13.0.5` to `14.0.5`, so `14.0.6` is the only fixed line and a `glob@^10` or `glob@^13` consumer has no fix of its own. `test-exclude@7.0.2` (under `babel-plugin-istanbul`) asks for `glob@^10.4.1`, and `@jest/reporters`, `jest-config` and `jest-runtime` `30.5.2` for `glob@^13.0.6`. Added 2026-11-13; the key's upper bound was raised from `<14.0.2` on 2026-12-02 to cover the second advisory. Dev tree only.                                                                                                                            |
+| `minimatch@>=7.0.0 <11.0.8` | `^11.0.9`      | Vulnerable versions only | GHSA-g3hv-75wg-m249 (moderate; denial of service through pattern-part amplification) covers `minimatch` `7.0.0` to `11.0.0`, and GHSA-c859-jr93-m5j4 (moderate, published 2026-12-01; `minimatch.escape()` output can match more or less than its input) covers `7.4.0` to `11.0.7`. Neither was backported to 9.x or 10.x. `eslint@10.14.0`, `@eslint/config-array`, `@typescript-eslint/typescript-estree@8.72.2`, `test-exclude` and `@stryker-mutator/core@10.1.1` all ask for `minimatch@^10`. `serve-handler` keeps its own `minimatch@3.1.5`, which is outside both advisories and outside the key's range. Added 2026-11-13; raised from `^11.0.8` on 2026-11-24 to track the current release; the key's upper bound was raised from `<11.0.1` on 2026-12-02 to cover the second advisory. Dev tree only. |
+| `qs`                        | `6.17.1`       | Global                   | `typed-rest-client@2.3.1`, which `@stryker-mutator/core@10.1.1` still pins (`~2.3.0`), exact-pins `qs@6.15.1` (GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw; vulnerable up to `6.16.0`). `typed-rest-client` moved to `qs@^6.16.0` in `3.1.1`; `3.1.0` and earlier are still flagged. Raised from `6.17.0` on 2026-11-13 to track the current release. Dev tree only.                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `ws@>=8.0.0 <8.23.0`        | `^8.23.1`      | Vulnerable versions only | GHSA-37g9-w4hg-h9qr (high, published 2026-12-01; a flood of pings fills memory with unbounded pong replies) covers `ws` `8.0.0` to `8.22.x`, fixed in `8.23.0`. `socket.io-client@4.8.4` → `engine.io-client@6.6.8`, the newest release, pins `ws@~8.21.0`, so there is no fix to update to, and `npm audit fix --force` would only downgrade `socket.io-client` to `4.2.0`. The key also lifts the dev-only copies under `jest-environment-jsdom` and `puppeteer-core` (`8.22.0`), which now dedupe to the same `8.23.1`. Added 2026-12-02. **Production dependency**: this is the only override `npm audit --omit=dev` (and so CI) depends on.                                                                                                                                                                  |
 
-The `glob` and `minimatch` keys carry a version range, so each applies only to
-copies inside its advisory. Once every consumer asks for a fixed release the
-key matches nothing and can be deleted. Both move a dependency across a major
-version from what its parent declared, so lint, the build, the full Jest suite
-with coverage and the fuzz suite were run against them on 2026-11-13.
+The `glob`, `minimatch` and `ws` keys carry a version range, so each applies
+only to copies inside its advisories. Once every consumer asks for a fixed
+release the key matches nothing and can be deleted. The `glob` and `minimatch`
+keys move a dependency across a major version from what its parent declared,
+so lint, the build, the full Jest suite with coverage and the fuzz suite were
+run against them on 2026-11-13. The `ws` key moves `engine.io-client` from the
+`8.21` minor it declares to `8.23`; `npm run verify` was run against it on
+2026-12-02.
+
+**When the `ws` override can go**: when `engine.io-client` allows
+`ws@>=8.23.0`. Check with:
+
+```sh
+npm view engine.io-client@latest dependencies.ws
+npm ls ws
+```
 
 ### Overrides removed on 2026-11-13
 
@@ -210,18 +222,18 @@ The following overrides were removed because they are no longer required:
 Use these commands to confirm overrides are applied:
 
 ```bash
-npm ls glob minimatch qs compression vite
+npm ls glob minimatch qs ws compression vite
 npm audit --omit=dev
 npm audit
 ```
 
-If `npm ls` shows versions outside the table above, the lockfile may be stale or dependency constraints changed. No `glob` should be below `14.0.2` and no `minimatch` between `7.0.0` and `11.0.0`; `compression` should be `1.8.2` or later and `vite` `8.3.5` or later without an override.
+If `npm ls` shows versions outside the table above, the lockfile may be stale or dependency constraints changed. No `glob` should be between `9.0.0` and `14.0.5`, no `minimatch` between `7.0.0` and `11.0.7`, and no `ws` between `8.0.0` and `8.22.x`; `compression` should be `1.8.2` or later and `vite` `8.3.5` or later without an override.
 
-Current expected audit state (last verified 2026-11-24):
+Current expected audit state (last verified 2026-12-02):
 
-- `npm audit --omit=dev`: `0 vulnerabilities`.
+- `npm audit --omit=dev`: `0 vulnerabilities`. Without the `ws` override it reports 3 high (`ws`, `engine.io-client`, `socket.io-client`), which fails CI's `npm audit --audit-level=high --omit=dev`.
 - `npm audit`: `0 vulnerabilities`. The `deepmerge` advisory it used to report was withdrawn on 2026-11-16; see [Known advisory with no remediation](#known-advisory-with-no-remediation).
-- The active overrides only cover dependencies that still need forced versions; removing any one of the three reintroduces an advisory. This was re-confirmed on 2026-11-24 by removing each entry in turn and re-auditing.
+- The active overrides only cover dependencies that still need forced versions; removing any one of the four reintroduces an advisory. This was re-confirmed on 2026-12-02 by removing each of the three older entries in turn, resolving the lock file again and re-auditing: without `glob` the audit reports 17 moderate, without `minimatch` 18 moderate, and without `qs` 2 moderate.
 
 ## Update process
 
