@@ -69,7 +69,7 @@ This project uses [Angular CLI](https://github.com/angular/angular-cli) (see `pa
 
 Development and CI use Node.js `24.22.3`, selected by `.nvmrc` and enforced by the `package.json` engine range (`>=24.22.3 <25`). The dependency lockfile is refreshed with the compatible Angular 22.3.0 releases and current compatible tooling versions.
 
-The `package.json` overrides are intentional security pins for transitive dependencies: `glob` and `minimatch` lift the vulnerable copies under Jest, ESLint and Stryker onto patched releases, and `qs` patches Stryker’s `typed-rest-client`. See `docs/security.md` for the advisories behind each.
+The `package.json` overrides are intentional security pins for transitive dependencies: `ws` lifts the copy under `socket.io-client` (the only production one), `glob` and `minimatch` lift the vulnerable copies under Jest, ESLint and Stryker onto patched releases, and `qs` patches Stryker’s `typed-rest-client`. See `docs/security.md` for the advisories behind each.
 
 ## Development server
 
