@@ -1,11 +1,28 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  Input,
+  NgZone,
+  OnInit,
+  Output,
+  inject,
+} from '@angular/core';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CollaborationInvitationStatus } from 'src/app/models/storytime.models';
+import { CollapsibleSectionComponent } from 'src/app/shared/components/collapsible-section/collapsible-section.component';
+import { Observable } from 'rxjs';
+import {
+  CollaborationInvitationStatus,
+  CreditableMember,
+} from 'src/app/models/storytime.models';
 import { ConfirmPrompt } from 'src/app/shared/actions/confirm-prompt';
 import { LcarsToggleComponent } from 'src/app/shared/components/lcars-toggle/lcars-toggle.component';
 import { LoadingBarComponent } from 'src/app/shared/components/loading-bar/loading-bar.component';
 import { COLLABORATION_STATUS_LABELS } from '../../storytime.constants';
+import { MemberSearch } from '../member-search/member-search';
+import { SearchMatchesComponent } from '../search-matches/search-matches.component';
 
 /** The part of a collaboration this panel shows, whatever it is on. */
 export interface CollaborationSummary {
@@ -14,6 +31,9 @@ export interface CollaborationSummary {
 
   /** Who is collaborating. */
   userId: string;
+
+  /** Their username, or null once they have closed their account. */
+  username: string | null;
 
   /** What the owner calls them in the credits, if anything. */
   collaborationRole: string | null;
@@ -66,9 +86,13 @@ export interface CapabilityChange<T> {
     ReactiveFormsModule,
     LoadingBarComponent,
     LcarsToggleComponent,
+    CollapsibleSectionComponent,
+    SearchMatchesComponent,
   ],
 })
-export class CollaboratorPanelComponent<T extends CollaborationSummary> {
+export class CollaboratorPanelComponent<
+  T extends CollaborationSummary,
+> implements OnInit {
   /** What to prefix the field identifiers with, so a page may hold two. */
   @Input({ required: true }) idPrefix!: string;
 
@@ -87,6 +111,14 @@ export class CollaboratorPanelComponent<T extends CollaborationSummary> {
 
   /** What to say when nobody is collaborating yet. */
   @Input({ required: true }) emptyMessage!: string;
+
+  /** What is being worked on, as the field hint and the badges name it. */
+  @Input({ required: true }) workName!: 'Story' | 'Arc';
+
+  /** Finds members to invite by part of their username. */
+  @Input({ required: true }) memberLookup!: (
+    term: string,
+  ) => Observable<CreditableMember[]>;
 
   /** Asks for the invitation on the form to be sent. */
   @Output() readonly invited = new EventEmitter<void>();
@@ -109,7 +141,45 @@ export class CollaboratorPanelComponent<T extends CollaborationSummary> {
   /** Status labels, so a raw enum value is never shown. */
   readonly statusLabels = COLLABORATION_STATUS_LABELS;
 
+  /**
+   * Finds the member to invite as their username is typed.
+   *
+   * Set up once the form has arrived, because the field it watches is on it.
+   */
+  memberSearch!: MemberSearch;
+
   private readonly _confirm = new ConfirmPrompt();
+  private readonly _destroyRef = inject(DestroyRef);
+  private readonly _ngZone = inject(NgZone);
+  private readonly _cdr = inject(ChangeDetectorRef);
+
+  /**
+   * Starts searching for members as the username field changes.
+   */
+  ngOnInit(): void {
+    this.memberSearch = new MemberSearch({
+      control: this.form.controls['username'],
+      lookup: this.memberLookup,
+      collaboratorBadge: `On this ${this.workName}`,
+      destroyRef: this._destroyRef,
+      ngZone: this._ngZone,
+      cdr: this._cdr,
+    });
+  }
+
+  /**
+   * How a collaborator is named.
+   *
+   * By username, never by identifier. Somebody who has closed their account
+   * since keeps their place in the list, so it says so rather than going
+   * blank.
+   *
+   * @param collaborator - The collaboration.
+   * @returns Their username, or a note that they have left.
+   */
+  nameOf(collaborator: T): string {
+    return collaborator.username ?? 'A member who has left';
+  }
 
   /**
    * Asks before withdrawing an invitation or removing a collaborator.
@@ -129,7 +199,7 @@ export class CollaboratorPanelComponent<T extends CollaborationSummary> {
         question: pending
           ? 'Are you sure you want to withdraw this invitation?'
           : 'Are you sure you want to remove this collaborator?',
-        subject: collaborator.collaborationRole ?? collaborator.userId,
+        subject: this.nameOf(collaborator),
         consequence: pending
           ? 'They will not be able to accept it, and inviting them again means sending a new one.'
           : 'They lose access straight away, and getting them back means inviting them again.',

@@ -1,6 +1,20 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { loadEnvFile } from 'node:process';
+
 import { defineConfig, devices } from '@playwright/test';
 
 import { MEMBER_STORAGE_STATE } from './e2e/support/actors';
+
+/*
+ * The run's E2E_* variables may be kept in e2e/.env.local, which git ignores,
+ * rather than typed on every command (13 October 2026). A variable already in
+ * the environment wins over the file, so one run can still override it.
+ */
+const ENV_FILE = resolve(__dirname, 'e2e', '.env.local');
+if (existsSync(ENV_FILE)) {
+  loadEnvFile(ENV_FILE);
+}
 
 /**
  * The end-to-end journeys drive a real browser against a real backend and a
@@ -17,15 +31,44 @@ import { MEMBER_STORAGE_STATE } from './e2e/support/actors';
 
 const baseURL = process.env['E2E_BASE_URL'] ?? 'http://localhost:4200';
 
+/** The Fleet journeys' traces: kept on failure, without the screencast. */
+const FLEET_TRACE = {
+  mode: 'retain-on-failure',
+  screenshots: false,
+  snapshots: true,
+  sources: true,
+} as const;
+
 /**
  * Where the demonstration member's signed-in session is kept, so the journeys
  * do not each spend a page load logging in. Other actors have their own files.
  */
 export const SIGNED_IN_STATE = MEMBER_STORAGE_STATE;
 
+/**
+ * Makes the people the Fleet journeys sign in as, and removes them after the
+ * run. The help videos record as the same people, so playwright.video.config.ts
+ * reuses these two projects.
+ */
+export const FLEET_PEOPLE_PROJECTS = [
+  {
+    name: 'fleet-setup',
+    testMatch: /support[\\/]fleet\.setup\.e2e\.ts/,
+    teardown: 'fleet-teardown',
+    retries: 1,
+  },
+  {
+    name: 'fleet-teardown',
+    testMatch: /support[\\/]fleet\.teardown\.e2e\.ts/,
+  },
+];
+
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
+  // The help video recordings are not tests, and have a config of their own
+  // (playwright.video.config.ts), so no project here may pick them up.
+  testIgnore: /video[\\/]/,
 
   // One member's data is the subject of every journey, and several of them
   // delete or hide parts of it. Run in parallel and they would be editing each
@@ -94,6 +137,12 @@ export default defineConfig({
       // the feature is deployed, and anything the journeys built is purged.
       name: 'teardown',
       testMatch: /support[\\/]restore\.teardown\.e2e\.ts/,
+    },
+    // Public pages, seen by a stranger: no sign-in, so no seed password.
+    {
+      name: 'public',
+      testMatch: /public[\\/].*\.e2e\.ts/,
+      use: { ...devices['Desktop Chrome'] },
     },
     {
       // Proves the fixtures reset between cases. Does not switch the feature on.
@@ -177,6 +226,37 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         storageState: SIGNED_IN_STATE,
       },
+    },
+    // FC-044: the Fleet journeys, as people made for the run and removed after
+    // it, so no seed password is needed (see e2e/README.md). Desktop first,
+    // then the same journeys on a phone, each on its own Communities.
+    // ---
+    // One retry each: the local dev server now and then refuses a single
+    // script on a fresh page's first burst, which leaves the page blank. A
+    // test that passes only on its retry is still reported as flaky.
+    // ---
+    // Their traces keep each step's page snapshot but no screencast: a
+    // worker keeps every trace's frames until it exits, passed tests'
+    // included, and an hour of phone frames took the runner more than the
+    // five minutes it allows to delete, so it reported the worker as hung.
+    ...FLEET_PEOPLE_PROJECTS,
+    {
+      name: 'fleet-desktop',
+      testMatch: /fleet[\\/].*\.e2e\.ts/,
+      dependencies: ['fleet-setup'],
+      retries: 1,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 900 },
+        trace: FLEET_TRACE,
+      },
+    },
+    {
+      name: 'fleet-mobile',
+      testMatch: /fleet[\\/].*\.e2e\.ts/,
+      dependencies: ['fleet-desktop'],
+      retries: 1,
+      use: { ...devices['Pixel 7'], trace: FLEET_TRACE },
     },
   ],
 

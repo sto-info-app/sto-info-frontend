@@ -30,6 +30,7 @@ import {
   createAccountForm,
   requireLauncherWhenOffered,
 } from '../account-form.factory';
+import { CollapsibleSectionComponent } from 'src/app/shared/components/collapsible-section/collapsible-section.component';
 
 @Component({
   selector: 'app-account-manage',
@@ -38,6 +39,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CollapsibleSectionComponent,
     CommonModule,
     ReactiveFormsModule,
     LcarsToggleComponent,
@@ -209,7 +211,7 @@ export class AccountManageComponent implements OnInit, OnDestroy {
       this._stoAccountService.createAccount(accountData).subscribe({
         next: createdAccount => {
           this.isSubmitting = false;
-          this._router.navigate([
+          void this._router.navigate([
             '/dashboard/accounts',
             encodeStoHandle(createdAccount.handle),
           ]);
@@ -230,7 +232,7 @@ export class AccountManageComponent implements OnInit, OnDestroy {
         next: updatedAccount => {
           this.isSubmitting = false;
           const targetHandle = updatedAccount?.handle || accountData.handle;
-          this._router.navigate([
+          void this._router.navigate([
             '/dashboard/accounts',
             encodeStoHandle(targetHandle),
           ]);
@@ -261,13 +263,13 @@ export class AccountManageComponent implements OnInit, OnDestroy {
 
   onCancel(): void {
     if (this.mode === 'edit' && this.account) {
-      this._router.navigate([
+      void this._router.navigate([
         '/dashboard/accounts',
         encodeStoHandle(this.account.handle),
       ]);
       return;
     }
-    this._router.navigate(['/dashboard/accounts']);
+    void this._router.navigate(['/dashboard/accounts']);
   }
 
   ngOnDestroy(): void {

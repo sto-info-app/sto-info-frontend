@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { APP_ROUTES } from 'src/app/shared/constants/app-routing.constants';
+import {
+  APP_ROUTE_TITLES,
+  APP_ROUTES,
+} from 'src/app/shared/constants/app-routing.constants';
 import { TEST_SUPPORTERS, TEST_TEAM_MEMBERS } from '../testing/team-test-data';
 
 import { TeamVolunteersComponent } from './volunteers.component';
@@ -69,5 +72,26 @@ describe('TeamVolunteersComponent', () => {
 
   it('should have a precomputed contact link', () => {
     expect(component.contactLink).toBe(`/${APP_ROUTES.CONTACT}`);
+  });
+
+  it('should offer Developers, About the App and Supporters in the side column', () => {
+    const expected = [
+      [`/${APP_ROUTES.ABOUT_DEVELOPERS}`, APP_ROUTE_TITLES.ABOUT_DEVELOPERS],
+      [`/${APP_ROUTES.ABOUT}`, 'About the App'],
+      [`/${APP_ROUTES.ABOUT_SUPPORTERS}`, APP_ROUTE_TITLES.ABOUT_SUPPORTERS],
+    ];
+
+    expect(component.navLinks.map(n => [n.link, n.label])).toEqual(expected);
+
+    const element = fixture.nativeElement as HTMLElement;
+    const links = Array.from(
+      element.querySelectorAll<HTMLAnchorElement>(
+        '.team-page-side-column app-team-navigation a.full-width-btn-link',
+      ),
+    );
+
+    expect(
+      links.map(a => [a.getAttribute('href'), a.textContent?.trim()]),
+    ).toEqual(expected);
   });
 });

@@ -39,17 +39,24 @@ Automated security testing is performed on every pull request and on a regular s
 
 ## Known Dependency Advisory Follow-up
 
-The production audit gate (`npm audit --audit-level=high --omit=dev`) passes with **zero advisories at any severity** (last verified 2026-10-06). The full dependency audit (`npm audit`) reports one development-only advisory with no fixed release anywhere, `braces` via `stylelint` (GHSA-vfj7-8cjw-p6xm); see `docs/security.md` for why it cannot be pinned or overridden away.
+Both the production audit gate (`npm audit --audit-level=high --omit=dev`) and the full dependency audit (`npm audit`) report **zero advisories at any severity** (last verified 2026-12-02). The `deepmerge` advisory (GHSA-gcqx-w48m-w2h4), which Jest still brings in through `jest-config`, was withdrawn on 2026-11-16. `braces` via `stylelint` (GHSA-vfj7-8cjw-p6xm) is not reported, although `braces@3.0.3` is still installed. See `docs/security.md` for both.
 
-Active overrides are intentionally limited to advisories that still require forced transitive versions, all of them in the development tree:
+Active overrides are intentionally limited to advisories that still require forced transitive versions. One is in the production tree, and the rest are in the development tree:
 
-- `@puppeteer/browsers` for GHSA-jmr9-qjv8-65gv (`extract-zip`, no fixed release — the override removes it from the tree).
-- `argparse` for GHSA-hp3w-g68c-fv3c (`sprintf-js`, no fixed release — the override removes it from the tree).
-- `basic-ftp` for GHSA-c475-qrg2-pj4r.
-- `compression` for GHSA-vc2v-76pw-4v95.
-- `qs` for GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx and GHSA-4mjr-xmp4-gh2g.
-- `tmp` for GHSA-ph9p-34f9-6g65 and GHSA-52f5-9888-hmc6.
-- `uuid` for GHSA-w5hq-g745-h8pq.
+- `ws` (versions `8.0.0` to `8.22.x` only) for GHSA-37g9-w4hg-h9qr, under `socket.io-client` → `engine.io-client`. This is the production one: without it the production audit gate fails.
+- `glob` (versions `9.0.0` to `14.0.5` only) for GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c.
+- `minimatch` (versions `7.0.0` to `11.0.7` only) for GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4.
+- `qs` for GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g and GHSA-6pq8-jhm2-2vcw.
+
+The `argparse`, `compression` and `vite` overrides were removed on 2026-11-13: the `sprintf-js` advisory behind `argparse` (GHSA-hp3w-g68c-fv3c) was withdrawn, and `serve` and `@angular/build` now pin the patched `compression` and `vite` themselves. The `@puppeteer/browsers`, `basic-ftp`, `tmp` and `uuid` overrides existed only for `@lhci/cli` and were removed with it on 2026-10-27.
+
+### Runtime and CA trust (2026-10-27)
+
+In October 2026 the private keys of eight eMudhra (emSign) intermediate certificates were confirmed compromised, and Node.js shipped security releases that distrust them. The frontend is a static site, so the runtime exposure is in the build and tooling, which run on Node: development, CI and the Render build all moved to **Node.js `24.22.1`** (`.nvmrc`, the engine range and every workflow), and the SonarQube scan action to `v8.4.0`. Font Awesome is now bundled from a committed stylesheet (`vendor/font-awesome/kit.css`) rather than loaded from `kit.fontawesome.com` at runtime, which removes one third-party script from every page.
+
+### Node.js 24.22.3 (2026-11-22)
+
+Node.js 24.22.3, released on 2026-11-10, is a security release fixing nine high-severity TLS and HTTP/2 flaws, among them a remotely reachable TLS server crash (CVE-2026-126051) and TLS resumption or renegotiation changing the SNI (CVE-2026-123872). Development, CI and the Render build moved to **Node.js `24.22.3`** (`.nvmrc`, the engine range, every workflow and the setup-project action).
 
 The current override inventory, rationale, and removal criteria are documented in `docs/security.md`.
 

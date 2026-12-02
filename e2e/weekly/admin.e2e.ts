@@ -36,23 +36,23 @@ test(
         .fill('Hello from the weekly suite.');
       await page.getByLabel('Status').selectOption({ label: 'Published' });
       await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+      // A new post opens again in the editor once saved, where its cover can
+      // be set. Saving an edit returns to the list.
+      await expect(
+        page.getByRole('heading', { name: 'Edit post' }),
+      ).toBeVisible();
+      await expect(page.getByLabel('Title')).toHaveValue(title);
+      await page.getByLabel('Summary').fill('A weekly bulletin, edited.');
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(
         page.getByRole('heading', { name: 'Manage News' }),
       ).toBeVisible();
 
       const article = page.locator('article').filter({ hasText: title });
       await expect(article.getByText('PUBLISHED')).toBeVisible();
-      await article.getByRole('link', { name: 'Edit post' }).click();
       await expect(
-        page.getByRole('heading', { name: 'Edit post' }),
-      ).toBeVisible();
-      await page.getByLabel('Summary').fill('A weekly bulletin, edited.');
-      await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await expect(
-        page
-          .locator('article')
-          .filter({ hasText: title })
-          .getByText('A weekly bulletin, edited.'),
+        article.getByText('A weekly bulletin, edited.'),
       ).toBeVisible();
 
       const reader = await page.context().browser()!.newPage();
@@ -187,14 +187,14 @@ test(
       await memberCard
         .getByRole('button', { name: 'Disable this account' })
         .evaluate((element: HTMLElement) => element.click());
-      await page.getByRole('button', { name: 'Disable', exact: true }).click();
+      await giveReason(page, 'Weekly suite disable', 'Disable');
       await expect(page.getByText('Disabled').first()).toBeVisible();
       expect(backend.actor(fixtureActors.B.email).isAccountDisabled).toBe(true);
 
       await memberCard
         .getByRole('button', { name: 'Restore this account' })
         .evaluate((element: HTMLElement) => element.click());
-      await page.getByRole('button', { name: 'Restore', exact: true }).click();
+      await giveReason(page, 'Weekly suite restore', 'Restore');
       await expect(
         page.getByText(`${reported}'s account was restored.`),
       ).toBeVisible();
@@ -226,9 +226,15 @@ test(
     try {
       await openMember(page, username);
       await withdrawOverride(page, 'storytime.tag.manage');
-      await page.getByLabel('Permission').selectOption('storytime.tag.manage');
-      await page.getByLabel('Effect').selectOption({ label: 'Grant' });
-      await page.getByLabel('Reason').fill('Weekly suite grant');
+      await page
+        .getByRole('combobox', { name: 'Permission', exact: true })
+        .selectOption('storytime.tag.manage');
+      await page
+        .getByRole('combobox', { name: 'Effect', exact: true })
+        .selectOption({ label: 'Grant' });
+      await page
+        .getByRole('textbox', { name: 'Reason', exact: true })
+        .fill('Weekly suite grant');
       await page.getByRole('button', { name: 'Apply override' }).click();
       await expect(page.getByText('Weekly suite grant')).toBeVisible();
 
@@ -290,10 +296,27 @@ async function withdrawOverride(page: Page, permission: string): Promise<void> {
   }
 
   await withdraw.click();
-  await page
-    .locator('#confirm-dialog-container')
-    .getByRole('button', { name: 'Withdraw', exact: true })
-    .click();
+  await giveReason(page, 'Weekly suite clean-up', 'Withdraw');
   await expect(page.getByText(/was withdrawn/)).toBeVisible();
   await expect(withdraw).toHaveCount(0);
+}
+
+/**
+ * Answers the site admin reason dialog, which every action kept in the site
+ * admin log asks before it goes ahead.
+ *
+ * @param page - The admin page with the dialog open.
+ * @param reason - Why, as recorded in the site admin log.
+ * @param confirm - The wording on the button that goes ahead.
+ */
+async function giveReason(
+  page: Page,
+  reason: string,
+  confirm: string,
+): Promise<void> {
+  const dialog = page.getByRole('dialog');
+
+  await dialog.getByRole('textbox', { name: 'Reason' }).fill(reason);
+  await dialog.getByRole('button', { name: confirm, exact: true }).click();
+  await expect(dialog).toBeHidden();
 }

@@ -3,9 +3,11 @@
   class="storytime-page">
   <h1>Collaborators</h1>
 
-  <nav class="storytime-page-actions">
+  <nav
+    class="storytime-page-actions"
+    aria-label="This Story">
     <a
-      class="lcars-btn lcars-btn-auto bluey"
+      class="lcars-btn lcars-btn-auto"
       [routerLink]="['/', appRoutes.STORYTIME, 'manage', 'stories', storyId]">
       Back to the Story
     </a>
@@ -25,6 +27,8 @@
   <app-collaborator-panel
     idPrefix="collaborator"
     emptyMessage="Nobody else is working on this Story yet."
+    workName="Story"
+    [memberLookup]="findMembers"
     [form]="form"
     [capabilities]="capabilities"
     [collaborators]="collaborators"

@@ -1,0 +1,50 @@
+@use 'lcars-variables' as vars;
+
+// Rescan campaigns (FC-041): the selection's fields wrap on a phone, and take
+// successive colours of the palette, as the campaigns listed above them do.
+.rescan__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+
+  .lcars-input-container,
+  .lcars-select-container {
+    margin: 0;
+  }
+}
+
+// The kinds of picture: a row of LCARS toggle pills under a label drawn as
+// every field's is, with no box of its own around them.
+.rescan__kinds {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin: 0 0 0.5rem;
+    padding: 0;
+    font-family: vars.$font-antonio;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--lcars-accent, #{vars.$lcars-sunflower});
+  }
+}
+
+.rescan__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.rescan__only {
+  grid-column: 1 / -1;
+}
+
+.rescan__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.9rem;
+}

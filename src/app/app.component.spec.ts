@@ -12,8 +12,12 @@ import { LogRocketService } from './shared/services/log-rocket.service';
 import { PageTitleService } from './shared/services/page-title.service';
 import { ScriptLoaderService } from './shared/services/script-loader.service';
 import { SeoService } from './shared/services/seo.service';
+import { SignedImageRenewalService } from './shared/services/signed-image-renewal.service';
+import { UserSettingsService } from './dashboard/services/user-settings.service';
 
 describe('AppComponent', () => {
+  let originalCookieYesUrl: string | undefined;
+
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
 
@@ -28,7 +32,6 @@ describe('AppComponent', () => {
     googleAnalyticsLoaded: boolean;
     openRefreshSessionDialog(): void;
     loadCookieYesScript(): void;
-    loadFontAwesomeKit(): void;
     consentGiven(): void;
     sendPageView(url: string | undefined): void;
     loadGoogleAnalyticsWithTrackingDisabled(): void;
@@ -65,7 +68,10 @@ describe('AppComponent', () => {
     stopAppStatePolling: jest.Mock<void, []>;
   };
   let mockPageTitleService: { init: jest.Mock<void, []> };
+  // The settings load is fire-and-forget; the component only has to ask.
+  let mockUserSettingsService: { loadQuietly: jest.Mock<void, []> };
   let mockSeoService: { init: jest.Mock<void, []> };
+  let mockSignedImageRenewal: { start: jest.Mock<void, []> };
   let mockScriptLoaderService: {
     loadScript: jest.Mock<
       void,
@@ -162,6 +168,8 @@ describe('AppComponent', () => {
       stopAppStatePolling: jest.fn(),
     };
 
+    mockUserSettingsService = { loadQuietly: jest.fn() };
+    mockSignedImageRenewal = { start: jest.fn() };
     mockPageTitleService = {
       init: jest.fn(),
     };
@@ -199,6 +207,11 @@ describe('AppComponent', () => {
         { provide: SeoService, useValue: mockSeoService },
         { provide: ScriptLoaderService, useValue: mockScriptLoaderService },
         { provide: MatDialog, useValue: mockDialog },
+        { provide: UserSettingsService, useValue: mockUserSettingsService },
+        {
+          provide: SignedImageRenewalService,
+          useValue: mockSignedImageRenewal,
+        },
       ],
     })
       .overrideComponent(AppComponent, {
@@ -214,9 +227,17 @@ describe('AppComponent', () => {
 
     jest.spyOn(console, 'info').mockImplementation(() => {});
     jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    // A local environment may leave CookieYes unset, which the app reports
+    // as an error; every test but those about that starts with it set.
+    originalCookieYesUrl = environment.cookieYesUrl;
+    (environment as { cookieYesUrl: string | undefined }).cookieYesUrl =
+      'https://cookies.test/script.js';
   });
 
   afterEach(() => {
+    (environment as { cookieYesUrl: string | undefined }).cookieYesUrl =
+      originalCookieYesUrl;
     jest.restoreAllMocks();
   });
 
@@ -224,6 +245,12 @@ describe('AppComponent', () => {
     expect(component).toBeTruthy();
     expect(mockPageTitleService.init).toHaveBeenCalled();
     expect(mockSeoService.init).toHaveBeenCalled();
+  });
+
+  it('should renew expired picture addresses across the site', () => {
+    fixture.detectChanges();
+
+    expect(mockSignedImageRenewal.start).toHaveBeenCalledTimes(1);
   });
 
   it('should update login state and start countdown when authenticated', () => {
@@ -242,6 +269,29 @@ describe('AppComponent', () => {
       expect(component.isLoggedIn).toBe(true);
       expect(closeAllSpy).toHaveBeenCalled();
       expect(mockAuthService.performLogout).not.toHaveBeenCalled();
+    });
+  });
+
+  /**
+   * The timezone these carry governs every date in the application, so they are
+   * loaded once at the root rather than by the settings page. A preference that
+   * only applied on the page where it is edited would be no preference at all.
+   */
+  it('should load the account settings once the user is signed in', () => {
+    runWithPatchedTimer('setInterval', () => {
+      component.ngOnInit();
+      mockAuthService.isAuthenticated$.next(true);
+
+      expect(mockUserSettingsService.loadQuietly).toHaveBeenCalled();
+    });
+  });
+
+  it('should not load the account settings for a signed-out visitor', () => {
+    runWithPatchedTimer('setInterval', () => {
+      component.ngOnInit();
+      mockAuthService.isAuthenticated$.next(false);
+
+      expect(mockUserSettingsService.loadQuietly).not.toHaveBeenCalled();
     });
   });
 
@@ -382,72 +432,18 @@ describe('AppComponent', () => {
     consoleSpy.mockRestore();
   });
 
-  it('should not load Font Awesome Kit script in ngOnInit if lighthouse-audit env', () => {
+  it('should not start app state polling in ngOnInit if lighthouse-audit env', () => {
     const originalEnvName = environment.env_name;
     (environment as { env_name: string }).env_name = 'lighthouse-audit';
 
-    const loadFontAwesomeKitSpy = jest.spyOn(
-      component as unknown as { loadFontAwesomeKit: () => void },
-      'loadFontAwesomeKit',
-    );
-
-    component.ngOnInit();
-
-    expect(loadFontAwesomeKitSpy).not.toHaveBeenCalled();
-
-    (environment as { env_name: string }).env_name = originalEnvName;
-  });
-
-  it('should not load Font Awesome Kit script if fontAwesomeKitId is missing', () => {
-    const originalFontAwesomeKitId = environment.fontAwesomeKitId;
-
     try {
-      (environment as { fontAwesomeKitId?: string }).fontAwesomeKitId =
-        undefined;
+      component.ngOnInit();
 
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-      (component as unknown as AppComponentInternals).loadFontAwesomeKit();
-
-      expect(warnSpy).toHaveBeenCalledWith(
-        'Font Awesome Kit ID not set in environment',
-      );
-      expect(mockScriptLoaderService.loadScript).not.toHaveBeenCalled();
+      expect(
+        mockNotificationService.startAppStatePolling,
+      ).not.toHaveBeenCalled();
     } finally {
-      (environment as { fontAwesomeKitId?: string }).fontAwesomeKitId =
-        originalFontAwesomeKitId;
-    }
-  });
-
-  it('should log an error if the Font Awesome Kit script fails to load', () => {
-    const originalFontAwesomeKitId = environment.fontAwesomeKitId;
-
-    try {
-      (environment as { fontAwesomeKitId?: string }).fontAwesomeKitId = 'TEST';
-
-      mockScriptLoadFailure();
-      const errorSpy = jest
-        .spyOn(console, 'error')
-        .mockImplementation(() => {});
-
-      (component as unknown as AppComponentInternals).loadFontAwesomeKit();
-
-      expect(mockScriptLoaderService.loadScript).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: 'font-awesome-kit',
-          src: 'https://kit.fontawesome.com/TEST.js',
-          async: false,
-          attributes: {
-            crossorigin: 'anonymous',
-          },
-        }),
-      );
-      expect(errorSpy).toHaveBeenCalledWith(
-        'Failed to load Font Awesome Kit script',
-      );
-    } finally {
-      (environment as { fontAwesomeKitId?: string }).fontAwesomeKitId =
-        originalFontAwesomeKitId;
+      (environment as { env_name: string }).env_name = originalEnvName;
     }
   });
 
@@ -476,7 +472,13 @@ describe('AppComponent', () => {
       (globalThis as unknown as { CookieYes: unknown }).CookieYes = undefined;
       options.onLoad?.();
     });
-    (component as unknown as AppComponentInternals).loadCookieYesScript();
+
+    expect(() =>
+      (component as unknown as AppComponentInternals).loadCookieYesScript(),
+    ).not.toThrow();
+    expect(mockScriptLoaderService.loadScript).toHaveBeenCalledWith(
+      expect.objectContaining({ src: 'https://test' }),
+    );
   });
 
   it('should handle missing dataLayer in gtag function', () => {
@@ -516,6 +518,13 @@ describe('AppComponent', () => {
     (
       component as unknown as AppComponentInternals
     ).loadGoogleAnalyticsWithTrackingDisabled();
+
+    // The missing queue is put back before anything is pushed to it.
+    expect(
+      Array.isArray(
+        (globalThis as unknown as { dataLayer: unknown }).dataLayer,
+      ),
+    ).toBe(true);
   });
 
   it('should not open the refresh dialog if already open', () => {

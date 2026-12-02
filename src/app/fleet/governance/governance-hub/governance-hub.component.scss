@@ -1,0 +1,22 @@
+@use 'lcars-variables' as vars;
+
+:host {
+  display: block;
+}
+
+.governance-hub {
+  &__notice {
+    color: vars.$lcars-green;
+    font-weight: 600;
+  }
+
+  &__closed {
+    color: vars.$lcars-orange;
+    font-weight: 600;
+  }
+
+  &__close {
+    display: block;
+    margin-top: 2.5rem;
+  }
+}

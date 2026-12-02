@@ -13,7 +13,13 @@ import {
   CONTENT_RATING_LABELS,
   ContentRating,
 } from 'src/app/models/storytime.models';
+import { PRESENCE_OPTIONS } from 'src/app/dashboard/settings/settings.constants';
+import { FLEET_FEATURE_NAME } from 'src/app/fleet/constants/fleet-feature.constants';
 import { APP_ROUTES } from 'src/app/shared/constants/app-routing.constants';
+import {
+  DEFAULT_SESSION_TIMEOUT_MINUTES,
+  SESSION_TIMEOUT_OPTIONS,
+} from 'src/app/shared/constants/session-timeout.constants';
 import {
   MARKDOWN_REFERENCE,
   MARKDOWN_REFERENCE_NOTES,
@@ -25,23 +31,17 @@ import {
   TAG_CATEGORY_LABELS,
 } from 'src/app/storytime/storytime.constants';
 
+import { FLEETS_TOPIC } from './help-fleets.data';
+import { guideSection } from './help-section';
+import { SITE_ADMIN_TOPIC } from './help-site-admin.data';
 import {
+  HelpFeature,
+  HelpFeatures,
   HelpGuide,
   HelpGuideLocation,
   HelpGuideSection,
   HelpTopic,
 } from './help.models';
-
-/** Builds a prose section with optional bullet points. */
-function guideSection(
-  heading: string,
-  paragraphs: string[],
-  points?: string[],
-): HelpGuideSection {
-  return points === undefined
-    ? { heading, paragraphs }
-    : { heading, paragraphs, points };
-}
 
 /**
  * The links several guides finish with.
@@ -216,13 +216,16 @@ const COMMUNITY_TOPIC: HelpTopic = {
   title: 'Community',
   intro:
     'The Galactic Personnel Registry is the public side of STO Info: the officers who have chosen to be listed, and the friends you keep there.',
-  requiresStorytime: false,
   guides: [
     {
       slug: 'the-galactic-personnel-registry',
       title: 'What the registry is',
       summary:
         'The public directory of officers, and what a record actually shows.',
+      video: {
+        videoId: 's_c_1RrdpvE',
+        title: 'What the registry is on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('A directory of officers who chose to be in it', [
           'The Galactic Personnel Registry is a directory of STO Info members who have decided to make their record public. It is where you find other players, see the captains they command, and let them find you.',
@@ -262,9 +265,14 @@ const COMMUNITY_TOPIC: HelpTopic = {
       title: 'Putting your own record on the registry',
       summary:
         'Opting in, deciding what is shown account by account, and opting out again.',
+      video: {
+        videoId: 'GElEXdmkFEo',
+        title:
+          'Putting your own record on the registry on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Opt in from your profile', [
-          'Go to your profile, edit your personal details, and turn on “Show me in the Galactic Personnel Registry”. Your profile page tells you which way the switch is set at any time.',
+          'Go to your profile, edit your personal details, and turn on “Show me in the Galactic Personnel Registry”. The same switch is on the Account tab of Settings, saved as soon as you change it; the cog beside the registry on your profile, the registry itself and the Community page goes there. Your profile page tells you which way the switch is set at any time.',
           'Nothing about you appears anywhere in the registry until you do this.',
         ]),
         guideSection(
@@ -297,6 +305,11 @@ const COMMUNITY_TOPIC: HelpTopic = {
       slug: 'finding-and-adding-friends',
       title: 'Finding and adding friends',
       summary: 'Sending, answering and withdrawing friend requests.',
+      video: {
+        videoId: 'RAizDutOGEk',
+        title:
+          'Finding and adding friends on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Finding somebody', [
           'Search the registry for a username, or search from the Friends page if you already know who you are looking for. Either way you land on their record.',
@@ -329,6 +342,11 @@ const COMMUNITY_TOPIC: HelpTopic = {
       title: 'Blocking and reporting',
       summary:
         'Two different tools: one for somebody you would rather not see, one for somebody breaking the rules.',
+      video: {
+        videoId: 'ILaui8w4oBI',
+        title:
+          'Blocking and reporting on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Blocking',
@@ -357,6 +375,9 @@ const COMMUNITY_TOPIC: HelpTopic = {
           ],
           REPORT_REASON_POINTS,
         ),
+        guideSection('Reporting a Captain’s Log entry', [
+          'To report one of the Captain’s Log entries on somebody’s record, choose Report beneath it. It is reported in the same way, and the administrators are shown which entry you meant.',
+        ]),
         guideSection('Which one to use', [
           'Block somebody you simply want out of your way; it takes effect immediately and needs nobody’s agreement. Report somebody who is breaking the rules, so it can be dealt with for everybody rather than only for you.',
           'The two are not exclusive. Blocking somebody you have reported is often the right thing to do while it is looked at.',
@@ -388,13 +409,17 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
   title: 'Custom Tracking',
   intro:
     'Custom Tracking lets you decide what STO Info records about your own accounts and captains. You write the fields once, and then fill them in for each account or captain you have.',
-  requiresStorytime: false,
   guides: [
     {
       slug: 'what-custom-tracking-is',
       title: 'What Custom Tracking is',
       summary:
         'Fields you write yourself, and the three words the feature uses.',
+      video: {
+        videoId: 'r9_ZsRYu088',
+        title:
+          'What Custom Tracking is on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('The things the site does not know to ask about', [
           'STO Info records what every player has: accounts, captains, ranks, careers. Custom Tracking is for everything else — the reputations you are grinding, the builds you keep meaning to finish, which admiralty ships you have unlocked, how far through a campaign each captain is.',
@@ -434,6 +459,11 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
       title: 'Building what you track',
       summary:
         'Creating sections, tabs and fields, and the settings each kind of field brings with it.',
+      video: {
+        videoId: 'pLEjDBpNP_U',
+        title:
+          'Building what you track on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Choose accounts or captains first', [
           'Open Custom Tracking and stay on “What you track”. The strip at the top decides which of the two hierarchies you are building, and everything you add belongs to whichever one is selected.',
@@ -479,6 +509,11 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
       title: 'Filling in your records',
       summary:
         'Recording answers against an account or a captain, and how saving works.',
+      video: {
+        videoId: 'a0pgsHXnQQs',
+        title:
+          'Filling in your records on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Two ways to the same editor', [
           'From Custom Tracking, the “What you have recorded” panel lets you pick any account or captain and fill it in, with a search box for finding one when the list is long.',
@@ -518,6 +553,11 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
       title: 'Who can see what you track',
       summary:
         'What stays private, what publishing actually takes, and what deleting removes.',
+      video: {
+        videoId: 'oo4p1-14LgQ',
+        title:
+          'Who can see what you track on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Private until you say otherwise', [
           'Everything you build and everything you record is private. Every section, tab and field is created private, and each carries a Public or Private badge in the builder so you can see at a glance which it is.',
@@ -562,6 +602,8 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
         guideSection('Deleting, and the 180 days', [
           'Deleting a section, tab or field takes the answers recorded against it as well — across every account or captain, not only the one you happen to be looking at. The confirmation counts the tabs, fields and recorded answers that would go before you agree to it, because “delete this section” and “delete this section and sixty-three answers” are different decisions.',
           'Deleted definitions and answers are kept for 180 days and are then removed for good. None of it can be undone from the page itself, so if you delete something by mistake, ask us within that window.',
+          'Pictures are the exception. A picture recorded in a deleted field is taken down at once, so it cannot be put back.',
+          'Deleting an STO account or a captain does the same to what you recorded about it: the answers go 180 days later, and any pictures at once.',
         ]),
       ],
       relatedLinks: [
@@ -588,19 +630,26 @@ const STORYTIME_TOPIC: HelpTopic = {
   id: 'storytime',
   title: 'STO Storytime',
   intro:
-    'Storytime is where the community writes and reads Star Trek Online fan fiction. These guides cover reading, writing and sharing.',
-  requiresStorytime: true,
+    'Storytime is where the community writes and reads Star Trek and Star Trek Online fan fiction. These guides cover reading, writing and sharing.',
+  requiresFeature: 'STORYTIME',
   guides: [
     {
       slug: 'what-is-storytime',
       title: 'What Storytime is',
       summary:
         'A short introduction to the feature and the handful of words it uses.',
+      video: {
+        videoId: 'QddNVVNsM6A',
+        title: 'What Storytime is on STO Info | Star Trek Online Info Help',
+      },
       sections: [
-        guideSection('A home for your Star Trek Online fan fiction', [
-          'Storytime is a permanent home for stories set in the Star Trek Online universe, written and shared by the people who play it. Anybody can read. Anybody with an STO Info account can write.',
-          'Nothing here is official. Stories are fan-created work, and they belong to the members who wrote them.',
-        ]),
+        guideSection(
+          'A home for your Star Trek and Star Trek Online fan fiction',
+          [
+            'Storytime is a permanent home for stories set in the Star Trek and Star Trek Online universes, written and shared by the Star Trek Online community. Anybody can read. Anybody with an STO Info account can write.',
+            'Nothing here is official. Stories are fan-created work, and they belong to the members who wrote them.',
+          ],
+        ),
         guideSection(
           'The words used here',
           [
@@ -633,6 +682,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Finding something to read',
       summary:
         'Browsing, searching, and what the labels on a Story are telling you.',
+      video: {
+        videoId: 'rVvArgGinjc',
+        title:
+          'Finding something to read on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Start at the front page', [
           'The Storytime front page opens with the Spotlight — a Story or Arc somebody has picked out, with a note saying why. Underneath it are two lists: new Stories, and Stories written in recently.',
@@ -675,6 +729,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Reading and keeping your place',
       summary:
         'How your place is remembered, and what your library and reading lists are for.',
+      video: {
+        videoId: 'XYosy9utXPY',
+        title:
+          'Reading and keeping your place on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Reading a Chapter', [
           'A Chapter page shows the writing, with links to the Chapters either side of it so you can keep going without returning to the Story page. Each Chapter shows roughly how long it takes to read.',
@@ -719,6 +778,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       slug: 'joining-in',
       title: 'Comments, reactions and following',
       summary: 'The ways of saying something about what you have read.',
+      video: {
+        videoId: 'eIt4rAMMZD8',
+        title:
+          'Comments, reactions and following on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Reactions', [
           'A thumbs up or a thumbs down is the quickest thing you can leave. You hold one reaction per Story, Chapter or Character, and you can change or remove it at any time. The number shown is the thumbs up minus the thumbs down.',
@@ -727,6 +791,7 @@ const STORYTIME_TOPIC: HelpTopic = {
         guideSection('Comments', [
           'Comments sit at the bottom of a Story, a Chapter or an Arc. You can reply to a comment, but only once deep — a reply cannot itself be replied to, which keeps a thread readable rather than letting it fork.',
           'You can edit or delete your own comments. A Story owner can hide a comment on their own Story, and an administrator can remove one that breaks the content policy.',
+          'To keep a spoiler from somebody who has not read that far, wrap it in double bars, ||like this||. It shows as a Spoiler button until a reader chooses to see it, and stays revealed once they have.',
           'A comment that has been deleted, hidden or removed keeps its place in the thread but loses its words, so a reply underneath it does not become nonsense.',
         ]),
         guideSection('Following', [
@@ -743,6 +808,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Writing your first Story',
       summary:
         'From an empty draft to a published Story, and what each setting does.',
+      video: {
+        videoId: 't-0GMA87OAQ',
+        title:
+          'Writing your first Story on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Create the Story first',
@@ -764,6 +834,7 @@ const STORYTIME_TOPIC: HelpTopic = {
         guideSection('Write a Chapter', [
           'Open your Story and go to Chapters, then Add a Chapter. Give it a title, an optional synopsis, and the writing itself. A Chapter needs some content before it can be published.',
           'Chapters are published one at a time, and each has its own state. A Story needs at least one published Chapter before it can be published itself.',
+          'Chapters appear in the order they are listed on the Chapters page. To change it, use Move up and Move down on a Chapter. Readers see the new order straight away, and nothing they have already read is lost.',
         ]),
         guideSection('Confirm the content policy, then publish', [
           'Before a Story can be published you are asked to confirm it meets the Storytime publishing terms. This is a single confirmation, not a review queue — nobody has to approve your Story before it appears. If the terms are ever materially changed you will be asked once more, and told that is why.',
@@ -807,6 +878,10 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Writing with Markdown',
       summary:
         'Everything the Storytime editor understands, and what it does with the rest.',
+      video: {
+        videoId: 'ESQo8Ynz7rU',
+        title: 'Writing with Markdown on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('What Markdown is doing here', [
           'Chapters, Story and Arc descriptions and Character biographies are all written as plain text with a few marks in it. Two asterisks around a word make it bold; a line starting with a hash is a heading. That is Markdown, and Storytime understands a deliberately small amount of it.',
@@ -833,9 +908,16 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Cast, crew and pictures',
       summary:
         'Giving your Story a cast list, crediting the people who helped, and adding images and video.',
+      video: {
+        videoId: 'cEJH8mgJLwM',
+        title:
+          'Cast, crew and pictures on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection('Your cast', [
           'A Story keeps its own list of Characters — your captain, your crew, the antagonist you keep bringing back. Each gets a name, a short biography and a picture if you have one.',
+          'A Character can be copied from another of your Stories: choose Copy from another Story on the cast page, then Copy beside them. The list shows the Characters of every other Story whose cast you can manage, whether you own it or collaborate on it with Manage Characters. Characters an administrator has removed are not offered.',
+          'The copy is separate from the original: editing or deleting one leaves the other as it is. It takes their details, biography, traits and tags, and goes to the end of the cast. It does not take their Chapter appearances, credits or portrait. When the original has a portrait, the copy’s editor offers Download the original portrait, so you can upload it again through Add, or choose a different picture, or none.',
           'You can record which Chapters a Character appears in. Readers then get a Character page showing who they are and where to find them, which is how somebody joining a long Story catches up without spoiling it for themselves.',
         ]),
         guideSection('Crew credits', [
@@ -858,11 +940,16 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Writing with other people',
       summary:
         'Collaborators on a Story, and Arcs that gather Stories by several writers.',
+      video: {
+        videoId: '9uhkITJ5aLk',
+        title:
+          'Writing with other people on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Inviting a collaborator',
           [
-            'From your Story, open Collaborators and invite an STO Info member. You choose what the invitation grants, one permission at a time:',
+            'From your Story, open Collaborators and type the person’s username into Member. Start typing and the people on this Story and anybody with a public profile are offered below the field; choose one, or type somebody’s username in full. You can add What you call them, which is shown in the credits and grants nothing. Then choose what the invitation grants, one permission at a time, and Send invitation:',
           ],
           [
             'Edit the Story — its title, description, rating and settings.',
@@ -881,7 +968,8 @@ const STORYTIME_TOPIC: HelpTopic = {
         guideSection('Arcs', [
           'An Arc gathers Stories into a reading order. The Stories do not have to be yours, which is what makes an Arc the tool for a shared setting — a fleet, a campaign, a series of crossovers.',
           'Because an Arc can point at somebody else’s work, both sides have to agree. You can invite a Story into your Arc and wait for its owner to accept, or a writer can ask for their Story to be included and wait for you to approve it. Either way, nothing appears in the Arc until both the curator and the Story owner have said yes.',
-          'Once a Story is in, you set where it sits in the order and can add a note saying where it fits. An Arc can have collaborators of its own, on the same principle as a Story.',
+          'Your own Stories are listed under Your Stories; Add to the Arc puts one in straight away. To invite somebody else’s Story, use Invite a Story: start typing its title into Story, or paste a link to it, then choose it from the Stories offered and Send invitation. Only published Stories can be found.',
+          'Once a Story is in, you set where it sits in the order and can add a note saying where it fits. An Arc can have collaborators of its own, on the same principle as a Story, invited by username in the same way.',
         ]),
       ],
       relatedLinks: [
@@ -894,6 +982,11 @@ const STORYTIME_TOPIC: HelpTopic = {
       title: 'Ratings, reporting and safety',
       summary:
         'Rating your own work honestly, reporting something, and what happens if your work is removed.',
+      video: {
+        videoId: 'SPK15hvP6Aw',
+        title:
+          'Ratings, reporting and safety on STO Info | Star Trek Online Info Help',
+      },
       sections: [
         guideSection(
           'Rate your own work honestly',
@@ -953,6 +1046,11 @@ const STORYTIME_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Working the moderation queue',
     summary:
       'What a report is, what removing something does to the creator, and how appeals reach you.',
+    video: {
+      videoId: 'VjKRvDnWyFc',
+      title:
+        'Working the moderation queue on STO Info | Star Trek Online Info Help',
+    },
     requiresPermission: PERMISSIONS.STORYTIME_MODERATE,
     sections: [
       guideSection(
@@ -974,7 +1072,7 @@ const STORYTIME_ADMIN_GUIDES: HelpGuide[] = [
         ],
         [
           'Claim — takes an open report so another moderator does not work the same one. It decides nothing.',
-          'Remove the content — takes the work away from readers and sends the creator your message. It needs that message first.',
+          'Remove the content — takes the work away from readers, sends the creator your message, and closes every open report about it as actioned. It needs that message first.',
           'Dismiss — closes the report without touching the content. Use it when the report is wrong, not when you are unsure.',
         ],
       ),
@@ -1000,6 +1098,10 @@ const STORYTIME_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Curating the Spotlight',
     summary:
       'How a selection is drafted, scheduled, published and withdrawn, and what readers see of it.',
+    video: {
+      videoId: '-vugTdNYoFo',
+      title: 'Curating the Spotlight on STO Info | Star Trek Online Info Help',
+    },
     requiresPermission: PERMISSIONS.STORYTIME_SPOTLIGHT_MANAGE,
     sections: [
       guideSection('What the Spotlight is for', [
@@ -1035,6 +1137,11 @@ const STORYTIME_ADMIN_GUIDES: HelpGuide[] = [
     title: 'Looking after the tag list',
     summary:
       'The shared vocabulary creators pick from, and why changing a tag is never a private edit.',
+    video: {
+      videoId: 'HHAcMYLAcXU',
+      title:
+        'Looking after the tag list on STO Info | Star Trek Online Info Help',
+    },
     requiresPermission: PERMISSIONS.STORYTIME_TAG_MANAGE,
     sections: [
       guideSection('A tag is shared, not personal', [
@@ -1080,8 +1187,415 @@ const STORYTIME_ADMIN_TOPIC: HelpTopic = {
   title: 'Running Storytime',
   intro:
     'For the people who moderate Storytime, choose what it features, and keep its tag list. Each guide covers one of those jobs, and you are shown the ones you have been given.',
-  requiresStorytime: true,
+  requiresFeature: 'STORYTIME',
   guides: STORYTIME_ADMIN_GUIDES,
+};
+
+/** Where the settings guides send a reader back to. */
+const SETTINGS_LINK = {
+  label: 'Your settings',
+  route: APP_ROUTES.STO_DASHBOARD_SETTINGS,
+};
+
+/**
+ * The inactivity timeout's choices, worded as the form words them, with the
+ * default marked. Derived, so the guide cannot offer a length the form does
+ * not.
+ */
+const SESSION_TIMEOUT_CHOICES: string = SESSION_TIMEOUT_OPTIONS.map(option =>
+  option.value === DEFAULT_SESSION_TIMEOUT_MINUTES
+    ? `${option.label} (the default)`
+    : option.label,
+).join(', ');
+
+/** Who may see you online, worded as the form words it. */
+const PRESENCE_LABEL: Readonly<Record<string, string>> = Object.fromEntries(
+  PRESENCE_OPTIONS.map(option => [option.value, option.label]),
+);
+
+/**
+ * The STO Info settings guides (FC-049).
+ *
+ * One guide for each part of the Settings page, in the order its tabs and
+ * sections show them, and one about the page itself. Each section's heading
+ * on the page links to its guide, and each guide links back.
+ *
+ * The labels are the form's own, and those the form draws from a list are
+ * drawn from the same list here. The guides about Fleet controls wait on
+ * Fleet Community, and their parts about chat wait on chat, the way the page
+ * itself only shows those controls while the features are on.
+ *
+ * Privacy Mode gets the most care. It blurs details on the reader's own
+ * screen and nothing else, and a reader who takes it for a visibility setting
+ * has either hidden nothing they meant to or worried about nothing.
+ */
+const SETTINGS_TOPIC: HelpTopic = {
+  id: 'settings',
+  title: 'STO Info settings',
+  intro:
+    'How STO Info behaves for you: what it blurs on your screen, how long you stay signed in, which clock it shows, and what it tells you about. None of it is about your Star Trek Online accounts.',
+  guides: [
+    {
+      slug: 'your-settings',
+      title: 'Your settings, and what they are not',
+      summary:
+        'Where Settings is, how saving works, and how it differs from the STO accounts you record.',
+      video: {
+        videoId: 'OYkJpjC5PEs',
+        title:
+          'Your settings, and what they are not on STO Info | Star Trek Online Info Help',
+      },
+      sections: [
+        guideSection('Where to find them', [
+          'Sign in, open your Dashboard and choose Settings. Everything on the page is about how STO Info behaves for you, and nobody else sees any of it.',
+          'The page has a tab for each part of the site: Account, Chat, Fleet, Notifications and Custom Tracking. Chat’s tab is there while chat is switched on, and Fleet’s while Fleet Community is. Notifications is always there, for its emails; its Fleet notices show while Fleet Community is on. The arrow keys move between the tabs.',
+          'Each section has a help link under its heading, leading to the guide for that section.',
+        ]),
+        guideSection('Going straight to a setting', [
+          'A cog beside a heading elsewhere on the site goes straight to the settings for that place: beside Chat’s heading, Notifications’ heading and every Fleet page’s heading, beside an event’s reminders, a roster import’s help and the roster proposals on a Character, and beside the Galactic Personnel Registry on the registry, the Community page, your own registry record and your Personnel Record.',
+          'It opens the right tab and, where it leads to one setting, scrolls to that setting, puts the keyboard on it and rings it for a moment. The cog is shown only while you are signed in.',
+        ]),
+        guideSection('Saving', [
+          'There is nothing to press. Each setting is saved the moment you change it, and a brief Saved note appears beside it. Change one at a time or several in a row; each is saved in turn.',
+          'If one cannot be saved, it is put back to what it was, and the page says so at its foot, naming the setting: “Unable to save Privacy Mode. It has been put back.” Change it again to retry.',
+        ]),
+        guideSection('Settings are not your STO accounts', [
+          'Your STO accounts are the Star Trek Online accounts you record on STO Info, each @handle with its captains, under Manage STO Accounts on your Dashboard. They describe you in the game.',
+          'Settings describe how this site behaves for you. None of them changes anything in Star Trek Online, on your STO accounts, or in what other people can see of them.',
+        ]),
+        guideSection('Custom Tracking', [
+          'The Custom Tracking tab leads to Configure Custom Tracking, where you decide what else to record about your own accounts and captains. It is not saved with the rest of the page, and it has guides of its own in the Custom Tracking section of Help.',
+        ]),
+      ],
+      relatedLinks: [
+        SETTINGS_LINK,
+        {
+          label: 'Your STO accounts',
+          route: APP_ROUTES.STO_DASHBOARD_ACCOUNTS,
+        },
+        CUSTOM_TRACKING_LINK,
+      ],
+    },
+    {
+      slug: 'privacy-mode',
+      title: 'Privacy Mode',
+      summary:
+        'Blurring private details on your own screen while you stream, share or record.',
+      video: {
+        videoId: 'q1uqAjJ3dSU',
+        title: 'Privacy Mode on STO Info | Star Trek Online Info Help',
+      },
+      sections: [
+        guideSection(
+          'What it blurs',
+          [
+            'Privacy Mode blurs private details on your own screen, for when you are broadcasting, sharing your screen or recording a video. While it is on, these are blurred:',
+          ],
+          [
+            'Your email address on your Personnel Record.',
+            'The username and email address you recorded against each of your STO accounts.',
+            'Members’ email addresses, on the pages site staff use to manage them.',
+          ],
+        ),
+        guideSection('What it does not do', [
+          'It changes nothing anybody else sees. It does not make your record private, take you out of the registry, or change who may see your accounts, captains or Custom Tracking. Those are decided by the visibility choices on each, and Privacy Mode leaves them as they were.',
+          'It is a blur, not a removal. The details are still on the page, so anybody who copies the text, or uses a screen reader, still gets them.',
+          'It does not hide your Captain’s Log. While it is on, the Log asks before it opens, because your Personal entries are shown there in full.',
+        ]),
+        guideSection('Turning it on', [
+          'It is off until you turn it on. Switch on Privacy Mode under Privacy, on the Account tab of Settings; it is saved as soon as you do.',
+          'While your settings are still loading, private details start out blurred, so they never flash up before the setting is known.',
+        ]),
+      ],
+      relatedLinks: [
+        SETTINGS_LINK,
+        {
+          label: 'Your Personnel Record',
+          route: APP_ROUTES.STO_DASHBOARD_PROFILE,
+        },
+      ],
+    },
+    {
+      slug: 'captains-log',
+      title: 'The Captain’s Log',
+      summary:
+        'Keeping a journal of Captain’s entries for your profile and Personal entries for yourself.',
+      video: {
+        videoId: 'maR0FjJkb-E',
+        title: 'The Captain’s Log on STO Info | Star Trek Online Info Help',
+      },
+      sections: [
+        guideSection(
+          'Two kinds of entry',
+          [
+            'The Captain’s Log tile on your Dashboard opens your Captain’s Log, a journal of your entries, newest first. Each entry is one of two types:',
+          ],
+          [
+            'Captain’s Log: shown on your public profile while your profile is publicly visible.',
+            'Personal Log: only ever shown to you.',
+          ],
+        ),
+        guideSection('Where Captain’s entries are shown', [
+          'Your Captain’s entries appear in a Captain’s Log section on your record in the Galactic Personnel Registry, newest first, 20 to a page. While your profile is not publicly visible, nobody sees them, and members on either side of a block never do.',
+        ]),
+        guideSection('Writing an entry', [
+          'Choose New entry, pick the Type, and write the Entry: up to 10,000 characters, with Markdown. Show preview shows how it will look.',
+          'The Headline (optional) takes up to 120 characters. Left blank, the entry is headed by its type and the stardate it was written on, such as “Captain’s Log stardate 104502.6”. The stardate is worked out in UTC when you first save the entry, and never changes.',
+          'The Log panel beside your entries has New entry, and All entries, Captain’s entries and Personal entries to choose which are shown.',
+        ]),
+        guideSection('Adding a picture', [
+          'Save the entry first; a picture can be added then. Choose Add a picture, crop it to 16:9 and describe what it shows in up to 300 characters.',
+          'A new picture is checked for safety before it appears. A Captain’s entry’s picture is shown on your profile with it; a Personal entry’s picture is only ever shown to you.',
+        ]),
+        guideSection('Editing and deleting', [
+          'Choose Edit to change an entry’s type, headline, words or picture; its stardate stays as it was, and it shows Edited with the time.',
+          'Turning a Personal entry into a Captain’s one asks first, because it will then be shown on your profile.',
+          'Delete removes an entry for good, with its picture. It cannot be recovered.',
+        ]),
+        guideSection('With Privacy Mode on', [
+          'Privacy Mode does not hide your entries, so while it is on the Log asks before it opens. Choose Open the Log to go on, or Back to the Dashboard.',
+        ]),
+        guideSection('If an entry is reported', [
+          'Signed-in members can report a Captain’s entry with the Report button beneath it on your record.',
+          'If moderators remove an entry, it leaves your profile and stays in your Log marked Removed by moderators, with their reason. It can no longer be changed, though you can still delete it, and you are sent a notification saying why.',
+        ]),
+      ],
+      relatedLinks: [
+        SETTINGS_LINK,
+        {
+          label: 'Your Captain’s Log',
+          route: APP_ROUTES.STO_DASHBOARD_LOG,
+        },
+      ],
+    },
+    {
+      slug: 'staying-signed-in',
+      title: 'Staying signed in',
+      summary:
+        'The login inactivity timeout, and the warning before it runs out.',
+      video: {
+        videoId: 'mFj2_4VBjzs',
+        title: 'Staying signed in on STO Info | Star Trek Online Info Help',
+      },
+      sections: [
+        guideSection('How long you can be away', [
+          `Login inactivity timeout, under Security on the Account tab, is how long you can be idle before STO Info signs you out: ${SESSION_TIMEOUT_CHOICES}.`,
+          'Anything you do on the site keeps your session going, so the countdown only runs while you are idle. You are warned shortly before it runs out.',
+        ]),
+        guideSection('When a change applies', [
+          'A new timeout applies as soon as you choose it, to the session you are in, rather than from your next sign-in.',
+        ]),
+        guideSection('On a shared computer', [
+          'Choose the shortest, and sign out when you finish. The timeout is a safety net, not a replacement for signing out.',
+        ]),
+      ],
+      relatedLinks: [SETTINGS_LINK],
+    },
+    {
+      slug: 'dates-and-times',
+      title: 'Dates and times',
+      summary: 'Which clock STO Info shows every date and time by.',
+      video: {
+        videoId: 'E7ga5Ep7hcw',
+        title: 'Dates and times on STO Info | Star Trek Online Info Help',
+      },
+      sections: [
+        guideSection('Show dates and times in', [
+          'Every date and time on STO Info is shown in one zone, which you choose under Dates and times, on the Account tab. Left on “Automatically”, it follows whichever device you are using, which is what most people want.',
+          'Choose a zone if you would rather your dates stayed put when you travel. Each zone in the list shows its offset today, such as GMT+1.',
+        ]),
+        {
+          heading: 'Roster exports keep their own zone',
+          paragraphs: [
+            'The zone Star Trek Online roster exports are read in is a separate setting, on the Fleet tab. Changing one never changes the other. The Fleet settings guide explains it.',
+          ],
+          requiresFeature: 'FLEET',
+        },
+      ],
+      relatedLinks: [SETTINGS_LINK],
+    },
+    {
+      slug: 'chat-settings',
+      title: 'Chat settings',
+      summary:
+        'The Chat tab of Settings: who sees you online, appearing offline, and typing.',
+      video: {
+        videoId: 'OcXkzK75i94',
+        title: 'Chat settings on STO Info | Star Trek Online Info Help',
+      },
+      requiresFeature: 'CHAT',
+      sections: [
+        guideSection(
+          'Who can see when I am online',
+          [
+            'Online means you have STO Info open, never whether you are in the game. You choose who may see it:',
+          ],
+          [
+            `${PRESENCE_LABEL['EVERYONE']} — anybody who can see your profile.`,
+            `${PRESENCE_LABEL['FRIENDS']} — the default.`,
+            `${PRESENCE_LABEL['FLEETS_AND_ARMADAS']} — your friends, and anybody sharing a Fleet with you or in a Fleet of the same Armada.`,
+            'Whatever you choose, only people who can already see your profile are ever included, and never anybody you have blocked or who has blocked you.',
+            'Whoever may see it finds a green dot beside your username on the Profiles and Friends cards, “(online)” beside you in Chat, and “Online” on your profile.',
+          ],
+        ),
+        guideSection('Appear offline', [
+          'Hides you from everybody at once, whatever you chose above. Your choice above is remembered for when you switch this back off.',
+        ]),
+        guideSection('Show when I am typing', [
+          'Off unless you turn it on, and it works both ways. With it on, people in a chat who also have it on see when you are writing, and you see when they are. With it off, you send no typing signal and see nobody else’s.',
+        ]),
+        guideSection('Chat’s notices', [
+          'Whether you are told about mentions, replies and direct messages is on the Notifications tab, with every other kind of notice. What you are notified about explains them.',
+        ]),
+      ],
+      relatedLinks: [SETTINGS_LINK],
+    },
+    {
+      slug: 'fleet-settings',
+      title: 'Fleet settings',
+      summary: 'The Fleet tab of Settings, control by control.',
+      video: {
+        videoId: '42d1mc8zVxw',
+        title: 'Fleet settings on STO Info | Star Trek Online Info Help',
+      },
+      requiresFeature: 'FLEET',
+      sections: [
+        guideSection('Read Fleet roster exports as', [
+          'Star Trek Online writes the times in a roster export using the clock of the computer it was exported from, and does not say which zone that was. When you import one, the zone chosen here is where the import page starts.',
+          '“My device’s zone”, the default, starts each import on the zone of the device you are importing on. Whatever you choose here, you can change it for a single import, and it is separate from the zone dates are shown in.',
+          'The cog beside the help on a roster import comes straight here.',
+        ]),
+      ],
+      relatedLinks: [SETTINGS_LINK],
+    },
+    {
+      slug: 'what-you-are-notified-about',
+      title: 'What you are notified about',
+      summary:
+        'The notices STO Info sends you, switching each kind off, and the ones no switch stops.',
+      video: {
+        videoId: '0XfbxmCBGHM',
+        title:
+          'What you are notified about on STO Info | Star Trek Online Info Help',
+      },
+      requiresFeature: 'FLEET',
+      sections: [
+        guideSection('Where notices arrive', [
+          'Notices arrive in STO Info, under Notifications. Reach it from the Notifications tile or the Notifications button on your Dashboard; the tile shows how many are unread. Everything else a Fleet does, such as news, imports and events being scheduled, stays in its activity feed rather than your notifications.',
+          'Any of them can also come by email, if you switch that on under Email notifications on the same tab. The email switches are separate from the ones here: switching a notice off here does not stop its email, and the guide to email notifications explains them.',
+          'Notifications shows five at a time, newest first. Each can be marked read or unread, or deleted, and Delete all read clears every one you have read; a deleted notice is gone from your inbox for good, though it changes nothing it told you about.',
+          'Each switch on the Notifications tab of Settings stops that kind of notice in STO Info as soon as it is switched off; the cog beside the Notifications heading goes there. A notice already sent stays where it is. Five kinds have a switch; the rest, listed last, are sent because something was decided about you, and have none in STO Info, though each has an email switch.',
+        ]),
+        {
+          heading: 'Mentions, replies and direct messages',
+          paragraphs: ['Three switches for chat, one for each kind of notice:'],
+          points: [
+            'Mentions — somebody names you in a chat message.',
+            'Replies — somebody answers a message of yours. If they also mention you, you get one notice, not two.',
+            'Direct messages — a friend writes to you. You are told once while you are away, and not again until you open the conversation.',
+          ],
+          requiresFeature: 'CHAT',
+        },
+        guideSection('Roster association proposals', [
+          'Somebody proposes that a character on an imported roster is yours. You always decide. Switching this off stops the notices, not the proposals, and a proposal left unanswered expires after 90 days.',
+        ]),
+        guideSection('Event reminders', [
+          'Only for events you have asked to be reminded about, at the time you chose. Asking for a reminder is done on the event itself; this switch stops them all, and with them the notices that an occurrence you are reminded of has moved or is cancelled, and that a place at it has come free for you.',
+        ]),
+        {
+          heading: 'Notices no switch stops',
+          paragraphs: [
+            'These are sent because somebody decided something about you or what you run, so they cannot be switched off in STO Info. Each can also be emailed, if you switch that on, except a picture being removed and what the administrators send:',
+          ],
+          points: [
+            'Your Fleet membership being suspended or reinstated.',
+            'A Community, Fleet or Armada you run being suspended or reinstated by a site administrator.',
+            'Ownership of a Community being offered to you, and a Community becoming yours.',
+            'An Armada taking, turning down or letting lapse a request from a Fleet you run, or taking that Fleet out.',
+            'A picture of yours being removed.',
+            'A transcript you asked for being ready.',
+            'Anything the site’s administrators send to everybody, or to you alone.',
+          ],
+        },
+      ],
+      relatedLinks: [
+        SETTINGS_LINK,
+        { label: 'Notifications', route: APP_ROUTES.NOTIFICATIONS },
+      ],
+    },
+    {
+      slug: 'email-notifications',
+      title: 'Email notifications',
+      summary:
+        'Which notices can also come by email, how often, and how to stop them.',
+      video: {
+        videoId: 'qlO0Kel_ECM',
+        title: 'Email notifications on STO Info | Star Trek Online Info Help',
+      },
+      sections: [
+        guideSection('Switching them on', [
+          'Email notifications, on the Notifications tab of Settings, has a switch for each kind of notice that can come by email. Emails go to the address you signed up with.',
+          'Each is off until you switch it on, except Login alerts, which are marked Recommended and are on unless you switch them off. A Login alert tells you somebody has signed in to your account, so you can act if it was not you.',
+          'The email switches are separate from the notices in STO Info: an email can be on for a notice you have switched off in STO Info, and the other way round. Each is saved the moment you change it, with a Saved note beside it.',
+        ]),
+        guideSection(
+          'Account and Friends',
+          ['Under Account and Friends:'],
+          [
+            'Login alerts — somebody signed in to your account.',
+            'Friend requests — somebody asked to be your friend.',
+            'Accepted friend requests — somebody accepted yours.',
+          ],
+        ),
+        guideSection(
+          'Storytime',
+          ['Under Storytime:'],
+          [
+            'Invitations to help write a Story, and Invitations to help with an Arc.',
+            'Moderation of my work — a site administrator acted on something of yours — and Appeal decisions.',
+            'Storytime Spotlight — your work was chosen for the Spotlight.',
+            'New followers — somebody followed you, or a Story or Arc of yours.',
+            'Comments on my work — somebody commented on your Story, Chapter or Arc.',
+            'Replies to my comments — somebody answered a comment of yours.',
+            'Reactions to my work — somebody reacted to your Story, Chapter or Arc.',
+            'New Stories and Chapters I follow — a creator or Story you follow published something new.',
+          ],
+        ),
+        {
+          heading: 'Fleet',
+          paragraphs: [
+            'Under Fleet, while Fleet Community is on. The chat ones show while chat is on as well:',
+          ],
+          points: [
+            'Chat mentions, Chat replies and Direct messages.',
+            'Roster association proposals.',
+            'Event reminders, Cancelled events, Moved events and Places freed for me at events.',
+            'Community ownership, Suspensions and reinstatements, Fleet membership changes and Armada changes.',
+            'Chat transcripts ready.',
+          ],
+          requiresFeature: 'FLEET',
+        },
+        guideSection('How often', [
+          'Send notification emails chooses Instantly, In a daily digest or In a weekly digest, for every notification email at once.',
+          'A digest gathers everything into one email at 08:00 in the zone your dates are shown in: every day, or on Mondays for the weekly one. Sent instantly, everything that came at once arrives in one email, and Reactions to my work and New followers come at most once an hour. Login alerts always come at once.',
+          'An email says what the notice says, with a link to it on STO Info. It never quotes a chat message or a comment.',
+        ]),
+        guideSection('Stopping them', [
+          'Every notification email ends with a link for each kind of email in it, “Stop emails about …”. It opens a page saying what it stops, and stops it when you confirm, without signing in. Many email apps also show an Unsubscribe button, which does the same at once.',
+          'Manage email notifications, at the foot of every email, comes back here. A Login alert has only that link, so it can only be switched off from Settings.',
+        ]),
+        guideSection('When emails are paused', [
+          'If an email to your address bounces for good or is reported as spam, nothing more is sent to it, whatever is switched on, and Email notifications says so. Contact us to have emails resumed once the address works again.',
+          'Nobody is emailed about anything the site’s administrators send to everybody, or to you alone, and no notification email goes to an account whose address has not been verified.',
+        ]),
+      ],
+      relatedLinks: [
+        SETTINGS_LINK,
+        { label: 'Notifications', route: APP_ROUTES.NOTIFICATIONS },
+        { label: 'Privacy policy', route: APP_ROUTES.PRIVACY_POLICY },
+      ],
+    },
+  ],
 };
 
 /**
@@ -1089,50 +1603,250 @@ const STORYTIME_ADMIN_TOPIC: HelpTopic = {
  *
  * Community and Custom Tracking lead because they are always available, while
  * Storytime waits on its feature switch — a reader with Storytime switched off
- * should still open the help to something rather than to an apology. The
- * guides for running Storytime come last, because almost nobody is shown them.
+ * should still open the help to something rather than to an apology. The STO
+ * Info settings follow (FC-049), and the guides for running Storytime come
+ * last, because almost nobody is shown them. Fleets come second, once FC-050
+ * writes them.
  */
 export const HELP_TOPICS: HelpTopic[] = [
   COMMUNITY_TOPIC,
+  FLEETS_TOPIC,
   CUSTOM_TRACKING_TOPIC,
   STORYTIME_TOPIC,
+  SETTINGS_TOPIC,
   STORYTIME_ADMIN_TOPIC,
+  SITE_ADMIN_TOPIC,
 ];
+
+/** What each switch is called when a page says it is off. */
+export const HELP_FEATURE_NAMES: Readonly<Record<HelpFeature, string>> = {
+  STORYTIME: 'Storytime',
+  FLEET: FLEET_FEATURE_NAME,
+  CHAT: 'Fleet chat',
+};
+
+/**
+ * Whether a switch's help goes with it while it is off.
+ *
+ * Storytime's does: its route guard answers with the not-found page, and
+ * help naming it would advertise what the switch is there to hide. Fleet
+ * Community's and its chat's stay, each with a note saying the feature is
+ * off, so that their guides can still be found (FC-050).
+ */
+export const HELP_HIDDEN_WHEN_OFF: Readonly<Record<HelpFeature, boolean>> = {
+  STORYTIME: true,
+  FLEET: false,
+  CHAT: false,
+};
+
+/**
+ * Whether help about a feature may be offered.
+ *
+ * Read as "should this be offered", not "is it on": while the backend cannot
+ * be asked the help stays, since a reader with the feature in front of them
+ * and no idea why it will not open is exactly who help is for. Only the
+ * server saying a feature is off takes its help away, and only for a feature
+ * whose help goes with it (FC-050).
+ *
+ * @param feature The switch waited on, if any.
+ * @param features Where each switch stands.
+ * @returns True unless the feature is switched off and its help with it.
+ */
+export function isFeatureOffered(
+  feature: HelpFeature | undefined,
+  features: HelpFeatures,
+): boolean {
+  return (
+    feature === undefined ||
+    !HELP_HIDDEN_WHEN_OFF[feature] ||
+    features[feature] !== 'DISABLED'
+  );
+}
+
+/**
+ * The switch that is off for a page whose help stays while it is (FC-050).
+ *
+ * Only a switch the server says is off: one that could not be asked has said
+ * nothing, and a note claiming a feature is off when it may not be would send
+ * a reader away from something that works.
+ *
+ * @param features Where each switch stands.
+ * @param waitsOn The switches the page waits on, outermost first.
+ * @returns The first switch off, or null when none is.
+ */
+export function switchedOffFeature(
+  features: HelpFeatures,
+  ...waitsOn: (HelpFeature | undefined)[]
+): HelpFeature | null {
+  return (
+    waitsOn.find(
+      (feature): feature is HelpFeature =>
+        feature !== undefined &&
+        !HELP_HIDDEN_WHEN_OFF[feature] &&
+        features[feature] === 'DISABLED',
+    ) ?? null
+  );
+}
+
+/**
+ * What a page says about a switch that is off while its help stays (FC-050).
+ *
+ * @param feature The switch.
+ * @param part What the note stands above: a section of guides, one guide, or
+ *   a part of a guide.
+ * @returns The note.
+ */
+export function switchedOffNote(
+  feature: HelpFeature,
+  part: 'topic' | 'guide' | 'section',
+): string {
+  const name = HELP_FEATURE_NAMES[feature];
+
+  switch (part) {
+    case 'topic':
+      return (
+        `${name} is switched off at the moment. Its guides stay here so ` +
+        'they can still be found, but the pages they describe cannot be ' +
+        'opened until it is switched back on.'
+      );
+    case 'guide':
+      return (
+        `${name} is switched off at the moment. This guide stays here so ` +
+        'it can still be found, but the pages it describes cannot be ' +
+        'opened until it is switched back on.'
+      );
+    default:
+      return (
+        `${name} is switched off at the moment, so what this part ` +
+        'describes cannot be used until it is switched back on.'
+      );
+  }
+}
+
+/**
+ * Whether a visitor may be offered a topic at all: a topic for site
+ * administrators waits on the ADMIN role (FC-050).
+ *
+ * @param topic The topic.
+ * @param isAdmin Whether the visitor is a site administrator.
+ * @returns True when the topic may be offered.
+ */
+export function isTopicPermitted(topic: HelpTopic, isAdmin: boolean): boolean {
+  return !topic.requiresAdmin || isAdmin;
+}
 
 /**
  * The topics a visitor may be offered.
  *
- * Two filters, for two different reasons. Storytime’s guides wait on the
- * feature switch, because there is nothing to explain about a feature nobody
- * can reach. A guide with a permission on it waits on that permission because
- * it describes a page its reader would be turned away from, and help for a
- * door somebody cannot open is not help.
+ * Two filters, for two different reasons. Help about a switched-off feature
+ * whose help goes with it is not offered, because there is nothing to
+ * explain about a feature nobody can reach: a topic, or one guide in it, can
+ * wait on Storytime, Fleet Community or Fleet chat (FC-049), and only
+ * Storytime's help goes (FC-050). A guide with a permission on it waits on
+ * that permission because it describes a page its reader would be turned
+ * away from, and help for a door somebody cannot open is not help.
  *
- * The switch is read as "should this be offered", not "is it on": while the
- * backend cannot be asked the guides stay, since a reader with the feature in
- * front of them and no idea why it will not open is exactly who help is for.
+ * A topic for site administrators is offered only to them.
  *
  * A topic whose guides have all been filtered away is dropped rather than
  * shown as a heading with nothing under it.
  *
- * @param isStorytimeOffered Whether Storytime is being offered at all.
+ * @param features Where each switch stands.
  * @param permissions The permission codes the visitor holds.
+ * @param isAdmin Whether the visitor is a site administrator.
  * @returns The topics to show, each carrying only the guides on offer.
  */
 export function visibleHelpTopics(
-  isStorytimeOffered: boolean,
+  features: HelpFeatures,
   permissions: ReadonlySet<string>,
+  isAdmin = false,
 ): HelpTopic[] {
   return HELP_TOPICS.filter(
-    topic => isStorytimeOffered || !topic.requiresStorytime,
+    topic =>
+      isTopicPermitted(topic, isAdmin) &&
+      isFeatureOffered(topic.requiresFeature, features),
   )
     .map(topic => ({
       ...topic,
-      guides: topic.guides.filter(guide =>
-        isGuidePermitted(guide, permissions),
+      guides: topic.guides.filter(
+        guide =>
+          isGuidePermitted(guide, permissions) &&
+          isFeatureOffered(guide.requiresFeature, features),
       ),
     }))
     .filter(topic => topic.guides.length > 0);
+}
+
+/**
+ * The switch keeping a page from being read, if any.
+ *
+ * A page about a feature the server says is switched off says so rather than
+ * showing its guides. It is not a wrong address, and a visitor told their
+ * address is wrong will not come back when the feature returns. The topic's
+ * switch is asked first, then the guide's. Only a switch whose help goes with
+ * it blocks a page; the others' pages are shown with a note (FC-050).
+ *
+ * A switch the backend could not be asked about blocks nothing: transient
+ * unavailability must not hide useful help (plan section 5; FC-044).
+ * {@link unreachableFeature} notes it instead.
+ *
+ * @param features Where each switch stands.
+ * @param waitsOn The switches the page waits on, outermost first.
+ * @returns The first switch off, or null when none is.
+ */
+export function blockingFeature(
+  features: HelpFeatures,
+  ...waitsOn: (HelpFeature | undefined)[]
+): HelpFeature | null {
+  return (
+    waitsOn.find(
+      (feature): feature is HelpFeature =>
+        feature !== undefined &&
+        HELP_HIDDEN_WHEN_OFF[feature] &&
+        features[feature] === 'DISABLED',
+    ) ?? null
+  );
+}
+
+/**
+ * The first switch a page waits on that the backend could not be asked
+ * about, if any (FC-044).
+ *
+ * The page is read as usual, with the notice above it that the feature
+ * itself cannot be reached for the moment, so a reader whose feature will
+ * not open learns why without losing the help that explains it.
+ *
+ * @param features Where each switch stands.
+ * @param waitsOn The switches the page waits on, outermost first.
+ * @returns The first switch not answering, or null when all answered.
+ */
+export function unreachableFeature(
+  features: HelpFeatures,
+  ...waitsOn: (HelpFeature | undefined)[]
+): HelpFeature | null {
+  return (
+    waitsOn.find(
+      (feature): feature is HelpFeature =>
+        feature !== undefined && features[feature] === 'UNAVAILABLE',
+    ) ?? null
+  );
+}
+
+/**
+ * The parts of a guide a visitor may read: those about a feature that is
+ * switched off, and whose help goes with it, are left out (FC-049, FC-050).
+ *
+ * @param guide The guide.
+ * @param features Where each switch stands.
+ * @returns Its sections on offer, in order.
+ */
+export function visibleSections(
+  guide: HelpGuide,
+  features: HelpFeatures,
+): HelpGuideSection[] {
+  return guide.sections.filter(section =>
+    isFeatureOffered(section.requiresFeature, features),
+  );
 }
 
 /**
@@ -1149,6 +1863,16 @@ export function isGuidePermitted(
   permissions: ReadonlySet<string>,
 ): boolean {
   return !guide.requiresPermission || permissions.has(guide.requiresPermission);
+}
+
+/**
+ * Finds a section by its id, whatever the reader may see of it.
+ *
+ * @param id The section id taken from the route.
+ * @returns The section, or undefined when none has that id.
+ */
+export function findHelpTopic(id: string | null): HelpTopic | undefined {
+  return HELP_TOPICS.find(topic => topic.id === id);
 }
 
 /**

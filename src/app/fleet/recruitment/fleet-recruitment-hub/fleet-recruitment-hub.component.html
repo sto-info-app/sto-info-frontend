@@ -1,0 +1,25 @@
+@if (state$ | async; as state) {
+  @if (tabsOf(state); as tabs) {
+    <app-fleet-tabs [vm]="tabs" />
+  }
+
+  <app-fleet-page-shell
+    heading="Recruitment"
+    helpSlug="applying-to-a-fleet"
+    helpLabel="Help with recruitment"
+    [subject]="subjectOf(state)"
+    [isLoading]="state.kind === 'LOADING'"
+    loadingText="Reading the Fleet"
+    [errorMessage]="messageOf(state)">
+    @if (state.kind === 'READY') {
+      @if (state.data.length === 0) {
+        <p class="fleet-community-empty">
+          Nothing here is yours to run. Invitations are sent by whoever may
+          decide applications.
+        </p>
+      } @else {
+        <app-fleet-action-list [actions]="state.data" />
+      }
+    }
+  </app-fleet-page-shell>
+}

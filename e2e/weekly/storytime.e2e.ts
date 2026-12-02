@@ -150,7 +150,7 @@ test(
     await expect(
       page.getByRole('heading', { name: 'Collaborators' }),
     ).toBeVisible();
-    await invite(page, reader.userId);
+    await invite(page, reader.username);
 
     const other = await signedIn(browser, storageStateFor('B'));
     try {
@@ -162,7 +162,7 @@ test(
         .getByRole('button', { name: 'Decline', exact: true })
         .click();
 
-      await invite(page, reader.userId);
+      await invite(page, reader.username);
       await other.page.reload();
       await other.page
         .getByRole('button', { name: 'Accept', exact: true })
@@ -384,8 +384,16 @@ async function createStory(page: Page, title: string): Promise<string> {
   return match[1];
 }
 
-async function invite(page: Page, userId: string): Promise<void> {
-  await page.getByLabel('Member ID').fill(userId);
+/**
+ * Invites a member to the open story by their username.
+ *
+ * Matches appear as the name is typed. The whole username is enough, so none
+ * of them is chosen.
+ */
+async function invite(page: Page, username: string): Promise<void> {
+  await page
+    .getByRole('textbox', { name: 'Member', exact: true })
+    .fill(username);
   await page.getByLabel('What you call them').fill('Weekly partner');
   await page.getByRole('button', { name: 'Send invitation' }).click();
   await expect(page.getByText('They have not answered yet')).toBeVisible();

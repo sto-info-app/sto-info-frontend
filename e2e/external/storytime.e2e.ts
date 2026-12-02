@@ -25,7 +25,7 @@ test.skip(
 
 test(
   'STORY-12 story artwork, a safe preview, and a video that waits for play',
-  { tag: '@external' },
+  { tag: ['@external', '@pictures'] },
   async ({ page }) => {
     test.setTimeout(600_000);
 

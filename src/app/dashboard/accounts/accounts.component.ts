@@ -18,7 +18,9 @@ import {
   AccountCardDetail,
   AccountCardVm,
 } from 'src/app/shared/components/account-card/account-card.model';
+import { CollapsibleSectionComponent } from 'src/app/shared/components/collapsible-section/collapsible-section.component';
 import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog/confirm-dialog.component';
+import { LcarsCollapsibleBarComponent } from 'src/app/shared/components/lcars-collapsible-bar/lcars-collapsible-bar.component';
 import { LoadingBarComponent } from 'src/app/shared/components/loading-bar/loading-bar.component';
 import {
   APP_ROUTES,
@@ -99,6 +101,8 @@ export const ACCOUNT_SORT_OPTIONS: readonly AccountSortOption[] = [
     MatDialogModule,
     RouterModule,
     FormsModule,
+    CollapsibleSectionComponent,
+    LcarsCollapsibleBarComponent,
     LoadingBarComponent,
     AccountCardComponent,
     StoSwitcherButtonComponent,
@@ -316,7 +320,7 @@ export class AccountsComponent implements OnInit, OnDestroy {
    * Navigates to the in-page account creation screen.
    */
   addAccount(): void {
-    this._router.navigate(['/dashboard/accounts/add']);
+    void this._router.navigate(['/dashboard/accounts/add']);
   }
 
   /**
@@ -325,7 +329,7 @@ export class AccountsComponent implements OnInit, OnDestroy {
    * @param account The account to edit.
    */
   editAccount(account: StoAccount): void {
-    this._router.navigate([
+    void this._router.navigate([
       '/dashboard/accounts',
       this.encodeHandle(account.handle),
       'edit',
@@ -536,6 +540,7 @@ export class AccountsComponent implements OnInit, OnDestroy {
         text: account.username,
         label: 'Username',
         private: true,
+        copyable: true,
       });
     }
 
@@ -546,6 +551,7 @@ export class AccountsComponent implements OnInit, OnDestroy {
         label: 'Email',
         variant: 'secondary',
         private: true,
+        copyable: true,
       });
     }
 

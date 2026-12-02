@@ -12,6 +12,7 @@ import { CollaboratorListComponent } from './collaborator-list.component';
 describe('CollaboratorListComponent', () => {
   let fixture: ComponentFixture<CollaboratorListComponent>;
   let crewService: {
+    findInvitableMembers: jest.Mock;
     getCollaborators: jest.Mock;
     invite: jest.Mock;
     updateCollaborator: jest.Mock;
@@ -31,6 +32,7 @@ describe('CollaboratorListComponent', () => {
       id: 'collaborator-1',
       storyId: 'story-1',
       userId: 'member-1',
+      username: 'friend.member',
       collaborationRole: 'Co-writer',
       canEditStory: false,
       canManageChapters: true,
@@ -57,6 +59,7 @@ describe('CollaboratorListComponent', () => {
 
   beforeEach(() => {
     crewService = {
+      findInvitableMembers: jest.fn().mockReturnValue(of([])),
       getCollaborators: jest.fn().mockReturnValue(of([buildCollaborator()])),
       invite: jest.fn().mockReturnValue(of(buildCollaborator())),
       updateCollaborator: jest.fn().mockReturnValue(of(buildCollaborator())),
@@ -84,6 +87,18 @@ describe('CollaboratorListComponent', () => {
     expect(element.textContent).toContain('Co-writer');
     expect(element.textContent).toContain('Collaborating');
     expect(crewService.getCollaborators).toHaveBeenCalledWith('story-1');
+  });
+
+  // Members are found by username on this Story (sc-1526).
+  it('searches for members to invite on this Story', () => {
+    render();
+
+    fixture.componentInstance.findMembers('pic').subscribe();
+
+    expect(crewService.findInvitableMembers).toHaveBeenCalledWith(
+      'story-1',
+      'pic',
+    );
   });
 
   it('explains a Story nobody else is working on', () => {
@@ -117,13 +132,15 @@ describe('CollaboratorListComponent', () => {
       fixture.componentInstance.invite();
 
       expect(crewService.invite).not.toHaveBeenCalled();
-      expect(fixture.componentInstance.form.controls.userId.touched).toBe(true);
+      expect(fixture.componentInstance.form.controls.username.touched).toBe(
+        true,
+      );
     });
 
     it('sends the capabilities that were ticked', () => {
       render();
       fixture.componentInstance.form.patchValue({
-        userId: 'member-2',
+        username: 'member-2',
         canManageChapters: true,
       });
 
@@ -132,7 +149,7 @@ describe('CollaboratorListComponent', () => {
       expect(crewService.invite).toHaveBeenCalledWith(
         'story-1',
         expect.objectContaining({
-          userId: 'member-2',
+          username: 'member-2',
           canManageChapters: true,
           canEditStory: false,
         }),
@@ -142,7 +159,7 @@ describe('CollaboratorListComponent', () => {
     // A role nobody typed is nothing, not an empty string.
     it('omits a role that was left blank', () => {
       render();
-      fixture.componentInstance.form.patchValue({ userId: 'member-2' });
+      fixture.componentInstance.form.patchValue({ username: 'member-2' });
 
       fixture.componentInstance.invite();
 
@@ -153,11 +170,11 @@ describe('CollaboratorListComponent', () => {
 
     it('clears the form afterwards', () => {
       render();
-      fixture.componentInstance.form.patchValue({ userId: 'member-2' });
+      fixture.componentInstance.form.patchValue({ username: 'member-2' });
 
       fixture.componentInstance.invite();
 
-      expect(fixture.componentInstance.form.controls.userId.value).toBe('');
+      expect(fixture.componentInstance.form.controls.username.value).toBe('');
     });
 
     // The server explains why — already invited, or the owner — and repeating
@@ -173,7 +190,7 @@ describe('CollaboratorListComponent', () => {
         ),
       );
       render();
-      fixture.componentInstance.form.patchValue({ userId: 'member-2' });
+      fixture.componentInstance.form.patchValue({ username: 'member-2' });
 
       fixture.componentInstance.invite();
 
@@ -187,7 +204,7 @@ describe('CollaboratorListComponent', () => {
         throwError(() => new HttpErrorResponse({ status: 500 })),
       );
       render();
-      fixture.componentInstance.form.patchValue({ userId: 'member-2' });
+      fixture.componentInstance.form.patchValue({ username: 'member-2' });
 
       fixture.componentInstance.invite();
 

@@ -35,7 +35,7 @@ test.skip(
 
 test(
   'a picture in each shape, replaced and removed',
-  { tag: '@external' },
+  { tag: ['@external', '@pictures'] },
   async ({ page, tracking }) => {
     await tracking.openReady();
 

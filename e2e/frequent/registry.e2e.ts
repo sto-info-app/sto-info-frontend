@@ -30,7 +30,9 @@ test(
     await page.goto('/community/registry/search');
     await page.getByLabel('Username').fill(member.username);
     await page.getByRole('button', { name: 'Search', exact: true }).click();
-    await page.getByRole('link', { name: member.username }).click();
+    await page
+      .getByRole('link', { name: member.username, exact: true })
+      .click();
 
     await expect(
       page.getByRole('heading', { name: member.username, exact: true }),

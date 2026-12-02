@@ -49,7 +49,9 @@ test(
         page.getByRole('heading', { name: 'Edit STO Account' }),
       ).toBeVisible();
       await expect(
-        page.getByLabel('Platform', { exact: true }).locator('option:checked'),
+        page
+          .getByRole('combobox', { name: 'Platform', exact: true })
+          .locator('option:checked'),
       ).toHaveText(chosen.platform);
       await expect(
         page.getByLabel('Launcher', { exact: true }).locator('option:checked'),

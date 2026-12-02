@@ -794,6 +794,8 @@ export interface ArcCollaborator {
   id: string;
   arcId: string;
   userId: string;
+  /** Their username, or null once they have closed their account. */
+  username: string | null;
   collaborationRole: string | null;
   canEditArc: boolean;
   canManageStories: boolean;
@@ -817,7 +819,8 @@ export interface ArcCollaboratorCapabilities {
  * An invitation to help curate an Arc.
  */
 export interface InviteArcCollaboratorRequest extends ArcCollaboratorCapabilities {
-  userId: string;
+  /** The member's username. The server resolves it. */
+  username: string;
   collaborationRole?: string;
 }
 
@@ -921,6 +924,8 @@ export interface Collaborator {
   id: string;
   storyId: string;
   userId: string;
+  /** Their username, or null once they have closed their account. */
+  username: string | null;
   collaborationRole: string | null;
   canEditStory: boolean;
   canManageChapters: boolean;
@@ -951,7 +956,8 @@ export interface CollaboratorCapabilities {
  * An invitation to collaborate on a Story.
  */
 export interface InviteCollaboratorRequest extends CollaboratorCapabilities {
-  userId: string;
+  /** The member's username. The server resolves it. */
+  username: string;
   collaborationRole?: string;
 }
 
@@ -1017,13 +1023,23 @@ export interface CrewCreditRequest {
 }
 
 /**
- * A member who may be named in a Story's credits.
+ * A member who may be named in a Story's credits, or invited to a Story or Arc.
  */
 export interface CreditableMember {
   username: string;
   profilePicture100: string | null;
-  /** Whether they are already working on this Story. */
+  /** Whether they are already on this Story or Arc, invitations included. */
   isCollaborator: boolean;
+}
+
+/**
+ * Somebody else's Story, found by a curator to invite into an Arc.
+ */
+export interface InvitableStory {
+  /** The Story, as readers see it. */
+  story: Story;
+  /** Whether it is already in the Arc, or waiting on an answer to join. */
+  isInArc: boolean;
 }
 
 /**
@@ -1081,6 +1097,52 @@ export interface CharacterRequest {
   isPrimary?: boolean;
   /** Sent on update so a stale edit is refused rather than overwriting. */
   version?: number;
+}
+
+/**
+ * A Character the creator could copy into one of their Stories (sc-1483).
+ */
+export interface CopyableCharacter {
+  id: string;
+  name: string;
+  shortBio: string | null;
+  portraitImageThumbnailUrl: string | null;
+  portraitImageAlt: string | null;
+}
+
+/**
+ * One of the creator's other Stories, with the Characters it offers to copy.
+ */
+export interface CopyableCharacterStory {
+  storyId: string;
+  storyTitle: string;
+  characters: CopyableCharacter[];
+}
+
+/**
+ * The original's portrait, which a copy does not take with it.
+ */
+export interface OriginalPortrait {
+  /** The portrait as it was uploaded, at full size, from the CDN. */
+  url: string;
+  /** What it shows. */
+  alt: string | null;
+}
+
+/**
+ * A Character copied from another Story, and the portrait it left behind.
+ */
+export interface CopiedCharacter {
+  character: ManagedCharacter;
+  originalPortrait: OriginalPortrait | null;
+}
+
+/**
+ * What the cast page hands the editor it opens after a copy.
+ */
+export interface CopiedCharacterNavigationState {
+  copiedCharacterId?: string;
+  originalPortrait?: OriginalPortrait | null;
 }
 
 /**

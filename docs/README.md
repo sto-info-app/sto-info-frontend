@@ -15,7 +15,7 @@ The production system also includes:
 - Hosting on **Render.com**
 - Edge/CDN and security controls via **Cloudflare**
 
-> TODO Link to the backend repository (NestJS) and any infra-as-code repo(s).
+The backend lives in [sto-info-app/sto-info-backend](https://github.com/sto-info-app/sto-info-backend). The Render Blueprints for the frontend are in this repository, under [render/](../render).
 
 ## System at a glance
 
@@ -41,26 +41,24 @@ Supporting docs:
 
 ### Prerequisites
 
-- Node.js version compatible with [package.json](../package.json) engines (currently Node 24, support for Node 25 types)
+- Node.js `24.22.3` or a later 24.x, as pinned in [.nvmrc](../.nvmrc) and the [package.json](../package.json) engine range (`>=24.22.3 <25`). 24.22.3 is the November 2026 security release.
 - npm
 
 ### Toolchain compatibility notes
 
-**TypeScript 6.0 with Angular 21**
+**TypeScript 6.0 with Angular 22**
 
-This project uses TypeScript 6.0.x. Angular 21's build tooling (`@angular/build`) declares a peer dependency of `typescript@">=5.9 <6.0"` — a conservative bound that predates TypeScript 6 testing on the Angular 21 release line. Angular 21 is functionally compatible with TypeScript 6.0 in practice.
+This project uses TypeScript `~6.0.3`. Angular 22's compiler (`@angular/compiler-cli`) declares a peer range of `>=6.0 <6.1`, so this is the supported pairing.
 
-Three accommodations are in place:
-
-- **[.npmrc](../.npmrc)** — `legacy-peer-deps=true` allows `npm install` to proceed despite the declared peer dep upper bound. Without this, `npm ci` / `npm install` fail with `ERESOLVE`.
-- **[tsconfig.json](../tsconfig.json)** — `"ignoreDeprecations": "6.0"` silences `TS5101`, which TypeScript 6 emits for the `baseUrl` compiler option (deprecated in favour of `paths`-based resolution; removed in TypeScript 7.0).
-- **[tsconfig.json](../tsconfig.json)** — `"skipLibCheck": true` suppresses `TS1540` from `logrocket`'s bundled type definitions, which use the `declare module Foo { }` syntax that TypeScript 6 now rejects in favour of `declare namespace Foo { }`.
-
-These accommodations can be removed once Angular adds official TypeScript 6 support (expected in Angular 22).
+- **TypeScript 7 is not used yet.** It no longer ships the JavaScript compiler API that Angular's compiler, `typescript-eslint` (peer `<6.1.0`) and `ts-jest` (peer `<7`) load. `.github/dependabot.yml` ignores TypeScript majors until they support it; see [security.md](security.md) for the check commands.
+- **The code is ready for it.** `tsconfig.json` sets no `baseUrl` and no `ignoreDeprecations` (both go away in TypeScript 7). The `src/*` import alias is an explicit `paths` entry (`"src/*": ["./src/*"]`), mirrored for Jest by `moduleNameMapper`, and `tsconfig.e2e.json` uses `node16` module resolution. `npx -p typescript@7.0.2 tsc -p tsconfig.spec.json --noEmit` passes.
+- **[.npmrc](../.npmrc)**: `legacy-peer-deps=true` remains set, and CI installs the same way, so keep it when regenerating the lockfile.
+- **[tsconfig.json](../tsconfig.json)**: `"skipLibCheck": true` suppresses `TS1540` from `logrocket`'s bundled type definitions, which use the `declare module Foo { }` syntax that TypeScript 6 rejects in favour of `declare namespace Foo { }`.
 
 ### Install and run
 
 - Install dependencies: `npm ci`
+- Generate the environment file: `npm run generate-env` (writes the gitignored `src/environments/environment.ts`; see [Configuration and environment variables](#configuration-and-environment-variables))
 - Run locally: `npm start` (Angular dev server)
 - Run tests: `npm test`
 - Run lint: `npm run lint`
@@ -96,16 +94,22 @@ This runs all critical quality checks in sequence:
    - ESLint checks for code quality and style issues
    - Ensures code follows project standards
 
-3. **Unit tests with coverage** - `npm run test:cov`
+3. **Style linting** - `npm run lint:style`
+   - Stylelint checks the CSS and SCSS under `src/`
+
+4. **Formatting** - `npm run format:check`
+   - Prettier checks the TypeScript, JavaScript, CSS and SCSS under `src/`, the e2e specs and both Playwright configs
+
+5. **Unit tests with coverage** - `npm run test:cov`
    - Runs all unit tests with 100% coverage requirement
    - Generates coverage reports in `reports/coverage/`
 
-4. **Fuzz testing** - `npm run test:fuzz`
+6. **Fuzz testing** - `npm run test:fuzz`
    - Property-based fuzz tests (50 iterations)
    - Tests edge cases and unexpected inputs
    - Enforces strict type safety (no `any` in catch blocks)
 
-5. **Build verification** - `npm run build`
+7. **Build verification** - `npm run build`
    - Production build to ensure everything compiles
    - Catches build-time errors before pushing
 
@@ -118,7 +122,7 @@ In GitHub Actions, most of these checks use **Smart Skip** logic. If your PR onl
 
 **Intentionally excluded (run separately when needed):**
 
-- Mutation testing: `npm run test:mutation` (very slow, 30+ minutes)
+- Mutation testing: `npm run test:mutation` (very slow: hours for the whole mutate set; CI splits it into shards, see [Weekly full run](github/QUALITY-AUTOMATION.md#weekly-full-run))
 - Incremental Mutation testing: `npm run test:mutation:incremental` (fast, CI-standard)
 - Lighthouse Audit: `npm run lighthouse` (Production build + Full audit)
 - Full fuzz tests: `npm run test:fuzz:full` (1000 iterations)
@@ -129,23 +133,29 @@ In GitHub Actions, most of these checks use **Smart Skip** logic. If your PR onl
 
 Most routes require a working backend.
 
-- Default API URL is `http://localhost:3000` (see [src/environments/environment.ts](../src/environments/environment.ts)).
+- Default API URL is `http://localhost:3000` (the `API_URL` default in [src/environments/inject-env-vars.js](../src/environments/inject-env-vars.js), which writes the gitignored `src/environments/environment.ts`).
 - The UI performs health checks against the backend and will show a warning state if the backend is down.
 
 > TODO Document how to run the backend locally (NestJS commands, database setup, seed data, migrations).
 
 ### Font Awesome icons
 
-This project uses **Font Awesome icons loaded via CDN** using standard HTML `<i>` tags.
+This project uses **Font Awesome Pro icons from a self-hosted copy of the kit** using standard HTML `<i>` tags.
 
 Key details:
 
-- Icons are loaded via **Font Awesome Kit** CDN script in `src/index.html`
-- Kit URL: `https://kit.fontawesome.com/5812c6b103.js`
-- **No npm packages required** - icons are globally available in the browser
-- **No authentication needed** - locally or in CI/CD
+- The kit's stylesheet is committed as `vendor/font-awesome/kit.css` and bundled through `angular.json` `styles`, so icons render with the first paint and there is no third-party script
+- The kit is **subsetted**: only the icons chosen in the kit settings on fontawesome.com exist, with their fonts inlined in the stylesheet. An icon that is not in the kit renders invisible
+- **No npm packages or authentication required** - locally or in CI/CD
 - Icons are used via standard HTML `<i>` tags: `<i class="fas fa-icon-name"></i>`
-- The kit is **domain-restricted** to startrekonline.info and its development domain for security
+
+**Adding or removing icons:** change the kit on fontawesome.com, then refresh the copy and commit it. The kit ID is `5812c6b103`; it is not secret, because the kit only serves requests from the site's origin, and no environment variable holds it any more:
+
+```sh
+FONT_AWESOME_KIT_ID=5812c6b103 npm run fa:update
+```
+
+Before committing, compare the icon classes in the old and new copies. A refresh should add or remove only the icons you changed in the kit.
 
 **Using icons:**
 
@@ -163,15 +173,7 @@ Key details:
 <i class="fas fa-external-link ext-link"></i>
 ```
 
-**Benefits of this approach:**
-
-- ✅ No npm authentication required
-- ✅ Dependabot PRs can run full CI checks
-- ✅ Simpler development setup
-- ✅ Domain-restricted security
-- ✅ Automatic updates when kit is updated
-
-> Note: Icons are loaded asynchronously. Font Awesome automatically replaces `<i>` tags with SVG elements at runtime.
+**Why self-hosted:** the kit script fetched this stylesheet at runtime and injected it after load, which forced a full-page layout and shifted text when the glyphs arrived (both flagged by the Lighthouse audit). The bundled copy avoids both; the trade-off is that kit changes need `npm run fa:update` and a commit.
 
 ## Configuration and environment variables
 
@@ -182,7 +184,7 @@ Production builds do not rely on an Angular file replacement strategy.
 Instead, the build pipeline runs a token replacement step:
 
 - [src/environments/environment.template.ts](../src/environments/environment.template.ts) contains placeholder tokens.
-- [src/environments/inject-env-vars.js](../src/environments/inject-env-vars.js) replaces tokens using `process.env` and writes [src/environments/environment.ts](../src/environments/environment.ts).
+- [src/environments/inject-env-vars.js](../src/environments/inject-env-vars.js) replaces tokens using `process.env` and writes `src/environments/environment.ts`, which is gitignored. Run `npm run generate-env` to create it locally.
 - The app then validates environment values at startup and throws an error if any are missing.
 
 This is intentionally strict so a misconfigured deployment fails fast.
@@ -265,11 +267,12 @@ Key behaviours:
   - Manual logout clears all active timers and dialogs
   - Attempts to revoke the refresh token on the backend (ignores 401 errors for already-expired tokens)
   - Preserves return URL when already on login page to avoid redirect loops
-  - All cleanup is handled through `ngOnDestroy` hooks to prevent memory leaks
+  - `AppComponent` clears its session timers, dialogs and subscriptions in `ngOnDestroy` to prevent memory leaks
 
 Memory leak prevention:
 
-- All subscriptions use `takeUntil(destroy$)` pattern
+- Most subscriptions end with `takeUntilDestroyed(this._destroyRef)`, where `_destroyRef = inject(DestroyRef)`, so they close when their component or service is destroyed. Inside an injection context, `takeUntilDestroyed()` needs no argument
+- `AppComponent` and `LogRocketService` still use the older `takeUntil(destroy$)` pattern, completing `destroy$` in `ngOnDestroy`
 - HTTP requests (including nested subscriptions) are properly managed
 - Timers (`setTimeout`, `setInterval`) are explicitly cleared on component destruction
 - See [Memory leak prevention guide](memory-leak-prevention-guide.md) for comprehensive patterns
@@ -305,13 +308,11 @@ Session replay and error tracking:
 
 ## Static hosting details
 
-Render uses [static.json](../static.json) for SPA routing and caching headers.
+Each Render static site is defined by a Blueprint under [render/](../render): [development.yaml](../render/development.yaml), [staging.yaml](../render/staging.yaml) and [production.yaml](../render/production.yaml).
 
 Current behaviour:
 
-- All requests are rewritten to `/index.html` (client-side routing).
-- Cache headers are explicitly set for:
-  - `/favicon.ico`
-  - `/assets/favicons/*.png`
+- Each Blueprint has one `routes` entry, a `rewrite` from `/*` to `/index.html`, so every address reaches the Angular router (client-side routing).
+- Each Blueprint's `headers` give `/favicon.ico` and `/assets/favicons/*` a week's `Cache-Control`. The security headers are set in the Render dashboard; a Blueprint sync keeps any header rule the Blueprint does not list. Other cache headers come from Cloudflare.
 
 > TODO Confirm which other static assets are cached at the CDN edge and the desired cache policy.

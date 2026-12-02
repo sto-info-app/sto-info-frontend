@@ -16,79 +16,63 @@ Use overrides when:
 
 ## Active overrides
 
-| Override key          | Forced version | Scope  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| --------------------- | -------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@puppeteer/browsers` | `3.2.3`        | Global | `@lhci/cli` → `lighthouse@12.6.1` → `puppeteer-core@24.43.1` → `@puppeteer/browsers@2.13.2` → `extract-zip` (GHSA-jmr9-qjv8-65gv, unvalidated symlink path traversal). **`extract-zip` has no patched release** — every published version is affected. `@puppeteer/browsers@3.x` drops `extract-zip` entirely in favour of `modern-tar`, so the override removes the package from the tree rather than pinning it. See the note below.                                                                                       |
-| `argparse`            | `^2.0.1`       | Global | `sprintf-js` (GHSA-hp3w-g68c-fv3c, unbounded precision DoS) has **no patched release**. Its only consumer is `argparse@1`, reached twice: `@lhci/cli` → `@lhci/utils` → `js-yaml@3`, and `jest-preset-angular` → `ts-jest` → `@jest/transform` → `babel-plugin-istanbul` → `@istanbuljs/load-nyc-config@1.1.0` → `js-yaml@3`. `argparse@2` dropped `sprintf-js`, and `js-yaml@3` only loads `argparse` from its `bin/js-yaml.js` CLI, which nothing here runs — `lib/` never requires it. Dev tree only. See the note below. |
-| `basic-ftp`           | `^6.2.2`       | Global | `@lhci/cli` → `proxy-agent@6.5.0` → `pac-proxy-agent@7.2.0` → `get-uri@6.0.5` → `basic-ftp@^5.0.2` (GHSA-c475-qrg2-pj4r, quadratic-time `Client.list()` parser; fixed in `6.2.1`). Even `get-uri@8.0.1` (latest) still asks for `^5.3.1`. The only breaking change in `basic-ftp@6.0.0` is that separate transfer hosts are refused by default (FTP bounce hardening); `get-uri` uses `access`, `lastMod`, `list`, `downloadTo` and `close`, none of which is affected. Dev tree only.                                       |
-| `compression`         | `1.8.2`        | Global | `serve@14.2.6` (the static server behind `lhci collect`) exact-pins `compression@1.8.1` (GHSA-vc2v-76pw-4v95, memory leak on premature response close; fixed in `1.8.2`). `@lhci/cli` asks for the same package. Patch-level pin only. Dev tree only.                                                                                                                                                                                                                                                                        |
-| `qs`                  | `6.16.0`       | Global | `@lhci/cli` → `express@4.22.3` / `body-parser` → `qs@6.15.3` (GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g). The vulnerable range is `2.2.5 - 6.15.3`; `6.16.0` is the first release patched against all three. Also covers `typed-rest-client@2.3.1`, which `@stryker-mutator/core@10.0.0` still pins (`typed-rest-client@3` has moved to `qs@^6.16.0` on its own).                                                                                                                                        |
-| `tmp`                 | `0.2.7`        | Global | `@lhci/cli` (via `inquirer` / `external-editor`) resolves `tmp@<=0.2.5` (GHSA-ph9p-34f9-6g65 and GHSA-52f5-9888-hmc6). Override keeps the tree on the patched release.                                                                                                                                                                                                                                                                                                                                                       |
-| `uuid`                | `14.0.2`       | Global | `@lhci/cli` uses `uuid@^8.3.1`, in the vulnerable `<11.1.1` range (GHSA-w5hq-g745-h8pq); override standardizes the tree on the patched major release.                                                                                                                                                                                                                                                                                                                                                                        |
+| Override key                | Forced version | Scope                    | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------- | -------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glob@>=9.0.0 <14.0.6`      | `^14.0.6`      | Vulnerable versions only | GHSA-3g3m-2fjr-6pw4 (moderate; an aborted glob walk keeps traversing the filesystem) covers `glob` `9.0.0` to `13.0.6` and `14.0.0` to `14.0.1`. GHSA-qxr8-q827-836c (moderate, published 2026-12-01; `ignore` patterns skip the brace-expansion limit) covers `13.0.5` to `14.0.5`, so `14.0.6` is the only fixed line and a `glob@^10` or `glob@^13` consumer has no fix of its own. `test-exclude@7.0.2` (under `babel-plugin-istanbul`) asks for `glob@^10.4.1`, and `@jest/reporters`, `jest-config` and `jest-runtime` `30.5.2` for `glob@^13.0.6`. Added 2026-11-13; the key's upper bound was raised from `<14.0.2` on 2026-12-02 to cover the second advisory. Dev tree only.                                                                                                                            |
+| `minimatch@>=7.0.0 <11.0.8` | `^11.0.9`      | Vulnerable versions only | GHSA-g3hv-75wg-m249 (moderate; denial of service through pattern-part amplification) covers `minimatch` `7.0.0` to `11.0.0`, and GHSA-c859-jr93-m5j4 (moderate, published 2026-12-01; `minimatch.escape()` output can match more or less than its input) covers `7.4.0` to `11.0.7`. Neither was backported to 9.x or 10.x. `eslint@10.14.0`, `@eslint/config-array`, `@typescript-eslint/typescript-estree@8.72.2`, `test-exclude` and `@stryker-mutator/core@10.1.1` all ask for `minimatch@^10`. `serve-handler` keeps its own `minimatch@3.1.5`, which is outside both advisories and outside the key's range. Added 2026-11-13; raised from `^11.0.8` on 2026-11-24 to track the current release; the key's upper bound was raised from `<11.0.1` on 2026-12-02 to cover the second advisory. Dev tree only. |
+| `qs`                        | `6.17.1`       | Global                   | `typed-rest-client@2.3.1`, which `@stryker-mutator/core@10.1.1` still pins (`~2.3.0`), exact-pins `qs@6.15.1` (GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw; vulnerable up to `6.16.0`). `typed-rest-client` moved to `qs@^6.16.0` in `3.1.1`; `3.1.0` and earlier are still flagged. Raised from `6.17.0` on 2026-11-13 to track the current release. Dev tree only.                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `ws@>=8.0.0 <8.23.0`        | `^8.23.1`      | Vulnerable versions only | GHSA-37g9-w4hg-h9qr (high, published 2026-12-01; a flood of pings fills memory with unbounded pong replies) covers `ws` `8.0.0` to `8.22.x`, fixed in `8.23.0`. `socket.io-client@4.8.4` → `engine.io-client@6.6.8`, the newest release, pins `ws@~8.21.0`, so there is no fix to update to, and `npm audit fix --force` would only downgrade `socket.io-client` to `4.2.0`. The key also lifts the dev-only copies under `jest-environment-jsdom` and `puppeteer-core` (`8.22.0`), which now dedupe to the same `8.23.1`. Added 2026-12-02. **Production dependency**: this is the only override `npm audit --omit=dev` (and so CI) depends on.                                                                                                                                                                  |
 
-### `@puppeteer/browsers` — why a major bump instead of a version pin
+The `glob`, `minimatch` and `ws` keys carry a version range, so each applies
+only to copies inside its advisories. Once every consumer asks for a fixed
+release the key matches nothing and can be deleted. The `glob` and `minimatch`
+keys move a dependency across a major version from what its parent declared,
+so lint, the build, the full Jest suite with coverage and the fuzz suite were
+run against them on 2026-11-13. The `ws` key moves `engine.io-client` from the
+`8.21` minor it declares to `8.23`; `npm run verify` was run against it on
+2026-12-02.
 
-`extract-zip` is flagged at **high** severity with no fix available in any
-release, so a pin cannot help. The three ways out were:
-
-1. Override `lighthouse` to `13.4.1` — rejected. `@lhci/cli@0.15.1` exact-pins
-   `lighthouse@12.6.1` and drives it programmatically; a major jump risks the
-   Lighthouse CI job for a dev-only advisory.
-2. Override `puppeteer-core` to `25.x` — rejected for the same reason, one level
-   lower.
-3. **Override `@puppeteer/browsers` to `3.2.x`** — chosen. It is the only package
-   in the chain that actually depends on `extract-zip`, and version 3 replaced it
-   with `modern-tar`. Pinned at `3.2.1` on 2026-09-03 and raised to `3.2.3`,
-   the current release, on 2026-10-06.
-
-Compatibility was checked rather than assumed. Every symbol
-`puppeteer-core@24.43.1` imports from the package (`Browser`,
-`ChromeReleaseChannel`, `TimeoutError`, `computeExecutablePath`,
-`computeSystemExecutablePath`, `createProfile`, `detectBrowserPlatform`,
-`getInstalledBrowsers`, `launch`, `resolveBuildId`, `uninstall`, and the CDP /
-WebDriver endpoint regexes) is exported by `3.2.x`, and a real
-`lhci collect` run against the production bundle completes successfully (last
-run 2026-10-06, which also exercised the `compression@1.8.2` and
-`basic-ftp@6.2.2` overrides sitting in the same chain):
+**When the `ws` override can go**: when `engine.io-client` allows
+`ws@>=8.23.0`. Check with:
 
 ```sh
-npm run build:prod
-npx lhci collect --url=http://localhost:4201/ --numberOfRuns=1 --startServerCommand="serve -s dist/sto-info-frontend/browser -p 4201" --startServerReadyPattern="Accepting connections at"
+npm view engine.io-client@latest dependencies.ws
+npm ls ws
 ```
 
-**When it can be removed**: when `@lhci/cli` ships a `lighthouse` release whose
-`puppeteer-core` already resolves `@puppeteer/browsers@>=3`. Check with:
+### Overrides removed on 2026-11-13
 
-```sh
-npm view @lhci/cli@latest dependencies.lighthouse
-npm ls extract-zip
-```
+- `argparse` (`^2.0.1`) existed to drop `sprintf-js` from the tree for
+  GHSA-hp3w-g68c-fv3c. GitHub withdrew that advisory on 2026-10-22. `js-yaml@3`
+  (under `@istanbuljs/load-nyc-config`) is back on the `argparse@1` it
+  declares, `sprintf-js@1.0.3` is installed again, and `npm audit` does not
+  report it.
+- `compression` (`1.8.2`): `serve@14.2.8` pins `compression@1.8.2` itself.
+- `vite` (`8.3.5`): `@angular/build@22.2.7` pins `vite@8.3.5` itself.
 
-Re-checked 2026-10-06: `@lhci/cli@0.15.1` is still the latest release and still
-pins `lighthouse@12.6.1`, so every `@lhci/cli`-rooted override above (including
-`tmp` and `uuid`) is still load-bearing.
+Each was checked by deleting the entry, resolving the tree again and
+re-running `npm audit`.
 
-### `argparse` — removing `sprintf-js` rather than pinning it
+### Overrides removed with Lighthouse CI (2026-10-27)
 
-`sprintf-js` is flagged at **moderate** severity and, like `extract-zip`, has no
-fixed release (`<=1.1.3` is every version ever published). The audit's own
-suggestion is a downgrade of `@lhci/cli` to `0.13.0`, which is not a fix. The
-override instead moves the one consumer, `js-yaml@3`, onto `argparse@2`, which
-does not use `sprintf-js` at all. That is safe because `js-yaml@3` only
-`require`s `argparse` inside `bin/js-yaml.js`, its command-line tool; the
-library entry point that `@lhci/utils` and `@istanbuljs/load-nyc-config`
-actually import never touches it.
-
-**When it can be removed**: when `@istanbuljs/load-nyc-config` publishes a
-release on `js-yaml@4` _and_ `@lhci/utils` drops `js-yaml@3`. Check with:
-
-```sh
-npm view @istanbuljs/load-nyc-config@latest dependencies.js-yaml
-npm view @lhci/utils@latest dependencies.js-yaml
-npm ls sprintf-js
-```
+`@lhci/cli@0.15.1` exact-pinned `lighthouse@12.6.1`, whose
+`puppeteer-core@24` → `chromium-bidi@14` chain carries `zod@3`
+(GHSA-mrhx-c7xc-m3w5, no `zod@3` fix). `@lhci/cli` had no release since June
+2025, so it was replaced by `scripts/lighthouse-audit.mjs` driving
+`lighthouse@13` directly. That removed the whole chain, and with it the
+`@puppeteer/browsers`, `basic-ftp`, `tmp` and `uuid` overrides, which existed
+only for it: `puppeteer-core@25` already depends on `@puppeteer/browsers@3`
+(so `extract-zip` stays out of the tree), and `jest-junit` resolves a patched
+`uuid@14` without help.
 
 ## Known advisory with no remediation
+
+### `deepmerge` (GHSA-gcqx-w48m-w2h4) — withdrawn 2026-11-16
+
+`jest` → `jest-config` → `deepmerge@4.3.1` was flagged at **low** severity
+for prototype poisoning of the object `mergeObject()` returns. GitHub withdrew
+the advisory on 2026-11-16, so `npm audit` no longer reports it. No fixed
+release was published: `4.3.1` is still the newest `deepmerge`.
 
 ### `braces` (GHSA-vfj7-8cjw-p6xm) — dev tree only, no fixed release
 
@@ -98,8 +82,9 @@ newest `braces` ever published and the advisory covers `<=3.0.3`, so there is
 nothing to pin to and nothing to override; the audit's only suggestion is a
 downgrade to `stylelint@7.7.0`. `braces` is reached only through Stylelint's
 file globbing of the project's own `src/**/*.scss` patterns, never from
-untrusted input, and `npm audit --omit=dev` does not see it. This is the one
-advisory `npm audit` is expected to report.
+untrusted input, and `npm audit --omit=dev` does not see it. As of 2026-10-27
+`npm audit` no longer reports it although `braces@3.0.3` is still installed
+(still true on 2026-11-13), so re-check before deleting this note.
 
 **When it can be remediated**: when `braces` publishes a fix or `micromatch`
 drops it. Check with:
@@ -114,17 +99,25 @@ npm ls braces
 These are not `overrides` entries, but they are the reason `npm outdated` shows a
 newer `latest` that this project deliberately does not take.
 
-### `typescript` stays on `~6.0.3` (re-checked 2026-10-06)
+### `typescript` stays on `~6.0.3` (re-checked 2026-11-24)
 
-`typescript@7.0.2` is published, but `@angular/compiler-cli@22.2.1` declares
-`peerDependencies.typescript` as `>=6.0 <6.1`. Angular's compiler is built
-against a specific TypeScript minor, so this is a hard gate, not a caution.
+`typescript@7.0.2` is published, but it no longer ships the JavaScript compiler
+API (only `unstable/*` entry points), and the tools that load that API all gate
+on 6.x: `@angular/compiler-cli@22.3.0` and `typescript-eslint@8.74.0` declare
+`>=6.0 <6.1` / `<6.1.0`, and `ts-jest@29.4.15` `<7`. Dependabot ignores
+TypeScript majors for that reason (`.github/dependabot.yml`).
 
-**When it can be retried**: when an Angular release declares a `typescript@7`
-peer range. Check with:
+The code itself is ready: `tsc -p tsconfig.spec.json --noEmit` passes on
+`typescript@7.0.2`, and the tsconfigs no longer need `ignoreDeprecations`
+(`baseUrl` is gone; `src/*` is an explicit `paths` alias).
+
+**When it can be retried**: when Angular, `typescript-eslint` and `ts-jest`
+all declare a `typescript@7` peer range. Check with:
 
 ```sh
 npm view @angular/compiler-cli@latest peerDependencies.typescript
+npm view typescript-eslint@latest peerDependencies.typescript
+npm view ts-jest@latest peerDependencies.typescript
 ```
 
 ### Unused dependencies removed (2026-09-03)
@@ -210,6 +203,10 @@ unused and has been removed — see [Unused dependencies removed](#unused-depend
 
 The following overrides were removed because they are no longer required:
 
+- **2026-11-13**: `argparse`, `compression`, `vite` — the `sprintf-js` advisory behind `argparse` was withdrawn, and `serve@14.2.8` and `@angular/build@22.2.7` now pin the patched `compression` and `vite` themselves. See [Overrides removed on 2026-11-13](#overrides-removed-on-2026-11-13).
+
+- **2026-10-27**: `@puppeteer/browsers`, `basic-ftp`, `tmp`, `uuid` — removed with `@lhci/cli`. See [Overrides removed with Lighthouse CI](#overrides-removed-with-lighthouse-ci-2026-10-27).
+
 - **2026-09-03**: `@hono/node-server` — `@angular/cli@22.1.7` now pulls `@modelcontextprotocol/sdk@1.30.0`, which resolves `@hono/node-server@2.0.11` on its own. Verified by deleting the entry, reinstalling, and confirming `npm ls @hono/node-server` still reports `2.0.11` with `npm audit` at 0.
 
 - **2026-08-05**: `brace-expansion`, `esbuild`, `js-yaml` — Verified redundant by removing overrides, reinstalling, and re-running `npm audit` + `npm audit --omit=dev`. Both audits remain at 0 with these entries removed.
@@ -225,18 +222,18 @@ The following overrides were removed because they are no longer required:
 Use these commands to confirm overrides are applied:
 
 ```bash
-npm ls @puppeteer/browsers extract-zip argparse sprintf-js basic-ftp compression qs tmp uuid
+npm ls glob minimatch qs ws compression vite
 npm audit --omit=dev
 npm audit
 ```
 
-If `npm ls` shows versions outside the table above, the lockfile may be stale or dependency constraints changed. `npm ls extract-zip` and `npm ls sprintf-js` should both report `(empty)`.
+If `npm ls` shows versions outside the table above, the lockfile may be stale or dependency constraints changed. No `glob` should be between `9.0.0` and `14.0.5`, no `minimatch` between `7.0.0` and `11.0.7`, and no `ws` between `8.0.0` and `8.22.x`; `compression` should be `1.8.2` or later and `vite` `8.3.5` or later without an override.
 
-Current expected audit state (last verified 2026-10-06):
+Current expected audit state (last verified 2026-12-02):
 
-- `npm audit --omit=dev`: `0 vulnerabilities`.
-- `npm audit`: `5 high`, all of them the single `braces` advisory reported once per package on its path (`braces`, `micromatch`, `fast-glob`, `globby`, `stylelint`). See [Known advisory with no remediation](#known-advisory-with-no-remediation).
-- The active overrides only cover dependencies that still need forced versions; removing any one of the seven is expected to reintroduce an advisory. This was re-confirmed on 2026-10-06 by removing each entry in turn and re-auditing.
+- `npm audit --omit=dev`: `0 vulnerabilities`. Without the `ws` override it reports 3 high (`ws`, `engine.io-client`, `socket.io-client`), which fails CI's `npm audit --audit-level=high --omit=dev`.
+- `npm audit`: `0 vulnerabilities`. The `deepmerge` advisory it used to report was withdrawn on 2026-11-16; see [Known advisory with no remediation](#known-advisory-with-no-remediation).
+- The active overrides only cover dependencies that still need forced versions; removing any one of the four reintroduces an advisory. This was re-confirmed on 2026-12-02 by removing each of the three older entries in turn, resolving the lock file again and re-auditing: without `glob` the audit reports 17 moderate, without `minimatch` 18 moderate, and without `qs` 2 moderate.
 
 ## Update process
 

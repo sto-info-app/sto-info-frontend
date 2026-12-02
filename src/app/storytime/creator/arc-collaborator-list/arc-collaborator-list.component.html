@@ -3,14 +3,16 @@
   class="storytime-page">
   <h1>Arc collaborators</h1>
 
-  <nav class="storytime-page-actions">
+  <nav
+    class="storytime-page-actions"
+    aria-label="This Arc">
     <a
-      class="lcars-btn lcars-btn-auto bluey"
+      class="lcars-btn lcars-btn-auto"
       [routerLink]="['/', appRoutes.STORYTIME, 'manage', 'arcs', arcId]">
       Back to the Arc
     </a>
     <a
-      class="lcars-btn lcars-btn-auto sky"
+      class="lcars-btn lcars-btn-auto"
       [routerLink]="[
         '/',
         appRoutes.STORYTIME,
@@ -37,6 +39,8 @@
   <app-collaborator-panel
     idPrefix="arc-collaborator"
     emptyMessage="Nobody else is helping with this Arc yet."
+    workName="Arc"
+    [memberLookup]="findMembers"
     [form]="form"
     [capabilities]="capabilities"
     [collaborators]="collaborators"
