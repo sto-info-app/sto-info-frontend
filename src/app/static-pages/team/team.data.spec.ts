@@ -57,12 +57,12 @@ describe('team.data', () => {
 
   it('should turn a photo id into an image URL and no id into none', () => {
     const steve = TEAM_MEMBERS.find(m => m.slug === 'steve-roberts');
-    const bazag = TEAM_MEMBERS.find(m => m.slug === 'bazag');
+    const tharrynLachman = TEAM_MEMBERS.find(m => m.slug === 'tharryn-lachman');
 
     expect(steve?.photoUrl).toBe(
       `${BASE_CLOUDFLARE_IMAGES_URL}/86e14bc1-3cfd-4c7a-9898-49f586da9700`,
     );
-    expect(bazag?.photoUrl).toBe('');
+    expect(tharrynLachman?.photoUrl).toBe('');
     expect(steve).not.toHaveProperty('photoId');
   });
 
