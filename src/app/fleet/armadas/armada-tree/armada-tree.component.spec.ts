@@ -98,6 +98,40 @@ describe('ArmadaTreeComponent', () => {
     expect(pageText(fixture)).toContain('Alpha Ninth Fleet since Sep 20, 2026');
   });
 
+  it('puts each Fleet’s emblem between its position and its name', () => {
+    const emblemed = {
+      ...TENTH,
+      emblemImageUrls: { square100: 'https://cdn.example/tenth/square100' },
+    };
+
+    render(
+      armadaStructure({
+        alpha: armadaNode(NINTH, ArmadaPosition.ALPHA),
+        betas: [armadaBeta(emblemed, [ELEVENTH])],
+      }),
+      true,
+    );
+
+    const beta = all('.armada-tree__node--beta')[0];
+    const emblem = beta.querySelector('app-armada-fleet-emblem');
+    const position = beta.querySelector('.armada-tree__position');
+
+    expect(all('app-armada-fleet-emblem')).toHaveLength(3);
+    // Grouped with the name, after the position.
+    expect(emblem?.parentElement?.className).toBe('armada-tree__identity');
+    expect(position?.nextElementSibling).toBe(emblem?.parentElement);
+    expect(emblem?.nextElementSibling?.textContent).toBe('Tenth Fleet');
+    expect(emblem?.querySelector('img')?.getAttribute('src')).toBe(
+      'https://cdn.example/tenth/square100',
+    );
+    // A Fleet with no emblem keeps an empty square in its place.
+    expect(
+      all('.armada-tree__node--alpha')[0].querySelector(
+        '.armada-fleet-emblem--blank',
+      ),
+    ).not.toBeNull();
+  });
+
   it('names a hidden Fleet without linking it', () => {
     render(armadaStructure({ betas: [armadaBeta(HIDDEN_ARMADA_FLEET)] }));
 

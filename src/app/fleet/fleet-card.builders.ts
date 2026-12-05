@@ -86,10 +86,7 @@ const LIFECYCLE_PILLS: Readonly<
  * @returns The emblem to draw, or null when the scope has none.
  */
 function emblemOf(card: FleetDirectoryCard): FleetScopeCardEmblem | null {
-  return pictureEmblemOf(
-    { ...card, bannerImageUrl: null, bannerImageAlt: null },
-    FLEET_EMBLEM_SIZES.CARD,
-  );
+  return pictureEmblemOf(card, FLEET_EMBLEM_SIZES.CARD);
 }
 
 /**

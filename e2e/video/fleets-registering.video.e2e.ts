@@ -102,7 +102,9 @@ test('Registering a Community, Fleet or Armada', async ({
     );
     await click(
       page,
-      page.getByRole('link', { name: `Register a Fleet into ${COMMUNITY}` }),
+      page.getByRole('link', {
+        name: `Register a Fleet here, in ${COMMUNITY}`,
+      }),
     );
     await caption(
       page,
@@ -139,7 +141,9 @@ test('Registering a Community, Fleet or Armada', async ({
     await expect(page).toHaveURL(/\/fleets\/communities\/[^/]+$/);
     await click(
       page,
-      page.getByRole('link', { name: `Register an Armada into ${COMMUNITY}` }),
+      page.getByRole('link', {
+        name: `Register an Armada here, in ${COMMUNITY}`,
+      }),
     );
     await caption(
       page,
@@ -165,7 +169,7 @@ test('Registering a Community, Fleet or Armada', async ({
     // An emblem and a banner.
     await caption(
       page,
-      'Artwork: Set the emblem, the square badge, and Set the banner, the wide header',
+      'Armada Artwork: Set the emblem, the square badge, and Set the banner, the wide header',
     );
     await click(page, page.getByRole('button', { name: 'Set the emblem' }));
 

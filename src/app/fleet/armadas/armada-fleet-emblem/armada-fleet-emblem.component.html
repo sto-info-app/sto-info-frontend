@@ -1,0 +1,15 @@
+@if (emblem(); as emblem) {
+  <img
+    class="armada-fleet-emblem"
+    loading="lazy"
+    width="32"
+    height="32"
+    alt=""
+    [src]="emblem.url"
+    (error)="onError(emblem.url)" />
+} @else {
+  <!-- A blank square, so the names beside it stay lined up. -->
+  <span
+    class="armada-fleet-emblem armada-fleet-emblem--blank"
+    aria-hidden="true"></span>
+}

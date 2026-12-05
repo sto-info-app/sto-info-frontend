@@ -13,6 +13,23 @@ import {
   FleetScopeArtworkVm,
 } from './fleet-scope-page.models';
 
+/** The records a scope page's artwork panel can belong to. */
+export type FleetScopeArtworkTarget = Exclude<
+  FleetArtworkTarget,
+  { readonly kind: 'NEWS_POST' }
+>;
+
+/** What each kind of record's artwork panel is headed. */
+export const FLEET_SCOPE_ARTWORK_HEADINGS: Readonly<
+  Record<FleetScopeArtworkTarget['kind'], string>
+> = {
+  COMMUNITY: 'Community Artwork',
+  ARMADA: 'Armada Artwork',
+  FLEET: 'Fleet Artwork',
+  // A Fleet nobody here runs is still a Fleet to the reader looking at it.
+  STANDALONE_FLEET: 'Fleet Artwork',
+};
+
 /**
  * Builds the artwork controls a scope page should offer, if any.
  *
@@ -32,7 +49,7 @@ import {
  * @returns The controls, or null when there are none to offer.
  */
 export function buildScopeArtworkVm(
-  target: FleetArtworkTarget,
+  target: FleetScopeArtworkTarget,
   scopeName: string,
   source: FleetArtworkSource,
   viewer: FleetScopeViewer,
@@ -58,5 +75,10 @@ export function buildScopeArtworkVm(
     return null;
   }
 
-  return { target, scopeName, slots };
+  return {
+    target,
+    scopeName,
+    heading: FLEET_SCOPE_ARTWORK_HEADINGS[target.kind],
+    slots,
+  };
 }

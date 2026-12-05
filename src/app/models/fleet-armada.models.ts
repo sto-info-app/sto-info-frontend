@@ -36,6 +36,13 @@ export interface ArmadaFleetRef {
   readonly name: string | null;
   readonly slug: string | null;
   readonly platformSegment: string;
+  /** What its emblem shows; null when it has none or is hidden (sc-1548). */
+  readonly emblemImageAlt: string | null;
+  /**
+   * Its emblem's signed addresses by variant, from the API; null when it has
+   * none or is hidden, so a hidden Fleet's emblem never reaches the page.
+   */
+  readonly emblemImageUrls: Record<string, string> | null;
 }
 
 /** An Armada, as a Fleet's pages name it. */

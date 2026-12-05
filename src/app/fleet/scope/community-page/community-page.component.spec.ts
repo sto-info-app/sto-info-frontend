@@ -508,6 +508,9 @@ describe('CommunityPageComponent', () => {
         kind: 'COMMUNITY',
         communityId: 'community-1',
       });
+      expect(drawn.kind === 'READY' && drawn.artwork?.heading).toBe(
+        'Community Artwork',
+      );
     });
 
     /*
@@ -618,7 +621,7 @@ describe('CommunityPageComponent', () => {
             'fleets',
             'register',
           ],
-          description: expect.stringContaining('Register a Fleet into'),
+          description: expect.stringContaining('Register a Fleet here, in'),
         },
         {
           label: 'Register an Armada here',
@@ -629,7 +632,7 @@ describe('CommunityPageComponent', () => {
             'armadas',
             'register',
           ],
-          description: expect.stringContaining('Register an Armada into'),
+          description: expect.stringContaining('Register an Armada here, in'),
         },
       ]);
       expect(

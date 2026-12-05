@@ -1,5 +1,10 @@
+<!--
+  Keyed by the old shared heading, so a panel somebody folded before it was
+  named after its record stays folded.
+-->
 <app-lcars-panel
-  heading="Artwork"
+  [heading]="vm.heading"
+  panelKey="Artwork"
   [level]="2"
   [collapsible]="true">
   @if (errorMessage) {

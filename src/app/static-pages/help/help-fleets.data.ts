@@ -93,7 +93,7 @@ const FLEET_BASICS_GUIDES: HelpGuide[] = [
     ],
     how: {
       'How the three fit together': [
-        'The usual shape is a Community holding Fleets. A Community’s page lists them under “Armadas and Fleets”: each of its Armadas with the Fleets placed in it, then its “Fleets not in an Armada”.',
+        'The usual shape is a Community holding Fleets. A Community’s page lists them under “Armadas and Fleets”: each of its Armadas with the Fleets placed in it, then its “Fleets not in an Armada”. Each Fleet’s emblem sits before its name.',
         'An Armada is optional. It takes only Fleets of its own Community, on its own platform, and of its own allegiance, Federation or Klingon. A Fleet sits in one Armada at most.',
         'A Fleet can also be recorded with no Community at all, as “a Fleet nobody here runs”, so that anybody looking for it finds it. It has no owner, so nobody can change it or close it afterwards. It cannot join an Armada, and there is no Community to follow.',
       ],
@@ -261,7 +261,7 @@ const FLEET_BASICS_GUIDES: HelpGuide[] = [
         'Give its name and platform, choose “Check for existing records”, and read what comes back. Then tick the box saying you understand that nobody will be able to change or close the record afterwards, and choose Confirm. Two confirmations of one name make two records.',
       ],
       'How to add a banner and emblem': [
-        'The Owner and Admins, and anybody given “Manage artwork”, find an Artwork panel on the record’s page, with “Set the banner” and “Set the emblem”. On a Fleet nobody here runs, anybody signed in can fill an empty slot, and a filled one belongs to whoever filled it.',
+        'The Owner and Admins, and anybody given “Manage artwork”, find a panel on the record’s page named after it — Community Artwork, Armada Artwork or Fleet Artwork — with “Set the banner” and “Set the emblem”. On a Fleet nobody here runs, anybody signed in can fill an empty slot, and a filled one belongs to whoever filled it.',
         'The banner is the wide header, at least 2400 by 480 pixels; the emblem is the square badge, at least 300 by 300. Choose a JPG or PNG, select the area to keep, and describe it under “What does this picture show?” for anybody who cannot see it.',
         'Every picture is checked before it is used, and the page shows what it had until the check ends with Available or Rejected.',
       ],
@@ -610,7 +610,7 @@ const FLEET_MEMBERSHIP_GUIDES: HelpGuide[] = [
       'Answering requests, moving Fleets and taking them out belong to the Armada’s managers: the Community’s Owner and Admins, the Armada’s own Admins, and any Officer given “Manage the Armada”. Closing an Armada is for the Community’s Owner.',
     ],
     whereToFindIt: [
-      'The Armadas tab of the Fleet directory lists them. An Armada’s page opens on Overview, which shows “Fleets in this Armada”, and has tabs for its News, Activity, Events and History, Requests for its managers, and Manage for its Owner and Admins.',
+      'The Armadas tab of the Fleet directory lists them. An Armada’s page opens on Overview, which shows “Fleets in this Armada”, each with its emblem before its name, and has tabs for its News, Activity, Events and History, Requests for its managers, and Manage for its Owner and Admins.',
       'A Fleet’s page has an Armada section saying which Armada it is in and where. A Community’s page lists its “Armadas and Fleets”, ending with “Fleets not in an Armada”.',
     ],
     how: {

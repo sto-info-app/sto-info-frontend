@@ -39,6 +39,9 @@
           <ul class="community-structure__standalone">
             @for (fleet of structure.standaloneFleets; track fleet.id) {
               <li>
+                <app-armada-fleet-emblem
+                  class="community-structure__emblem"
+                  [fleet]="fleet" />
                 <a [routerLink]="fleetLink(fleet)">{{ nameOf(fleet) }}</a>
               </li>
             }
