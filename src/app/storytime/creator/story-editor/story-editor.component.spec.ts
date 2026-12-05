@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ManagedStory, StoryStatus } from 'src/app/models/storytime.models';
+import { SectionFoldService } from 'src/app/shared/services/section-fold.service';
 import {
   ConfirmPromptDouble,
   stubConfirmPrompt,
@@ -260,6 +261,35 @@ describe('StoryEditorComponent', () => {
           'app-storytime-image-manager',
         ),
       ).toHaveLength(2);
+    });
+
+    // "Artwork" alone says nothing about whose pictures these are when
+    // neither has a description yet.
+    it('names the artwork section after the Story', () => {
+      render();
+
+      const headings = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll(
+          '.collapsible-section__title',
+        ),
+      ).map(heading => heading.textContent?.trim());
+
+      expect(headings).toContain('Story Artwork');
+      expect(headings).not.toContain('Artwork');
+    });
+
+    // Keyed by the heading it had before, so a section somebody folded then
+    // stays folded under its new name.
+    it('remembers the artwork section by its old name', () => {
+      const isFolded = jest.spyOn(
+        TestBed.inject(SectionFoldService),
+        'isFolded',
+      );
+
+      render();
+
+      expect(isFolded).toHaveBeenCalledWith('Artwork');
+      expect(isFolded).not.toHaveBeenCalledWith('Story Artwork');
     });
 
     // Setting a picture moves the version on, so an editor still holding the
