@@ -38,15 +38,26 @@ const PICTURE = resolve('e2e/fixtures/picture.png');
 /** What a post's page says for a post it will not show the reader. */
 const NOT_FOUND = /No post answers to that address\./;
 
-/** Each help link on Settings, and the guide it should open. */
-const SETTINGS_GUIDES: Readonly<Record<string, string>> = {
-  'Help with Settings': 'your-settings',
-  'Help with Privacy Mode': 'privacy-mode',
-  'Help with staying signed in': 'staying-signed-in',
-  'Help with dates and times': 'dates-and-times',
-  'Help with Fleet settings': 'fleet-settings',
-  'Help with notifications': 'what-you-are-notified-about',
-  'Help with Custom Tracking': 'what-custom-tracking-is',
+/**
+ * Each help link on Settings, the tab it sits on, and the guide it should
+ * open. Settings shows one tab at a time, named in its address.
+ */
+const SETTINGS_GUIDES: Readonly<
+  Record<string, { readonly tab: string; readonly slug: string }>
+> = {
+  'Help with Settings': { tab: 'account', slug: 'your-settings' },
+  'Help with Privacy Mode': { tab: 'account', slug: 'privacy-mode' },
+  'Help with staying signed in': { tab: 'account', slug: 'staying-signed-in' },
+  'Help with dates and times': { tab: 'account', slug: 'dates-and-times' },
+  'Help with Fleet settings': { tab: 'fleet', slug: 'fleet-settings' },
+  'Help with notifications': {
+    tab: 'notifications',
+    slug: 'what-you-are-notified-about',
+  },
+  'Help with Custom Tracking': {
+    tab: 'custom-tracking',
+    slug: 'what-custom-tracking-is',
+  },
 };
 
 /**
@@ -284,7 +295,7 @@ test.describe
     await expect(
       visitor
         .getByRole('list', { name: 'Posts, newest first' })
-        .getByRole('link', { name: armadaPost }),
+        .getByRole('link', { name: armadaPost, exact: true }),
     ).toBeVisible();
   });
 
@@ -313,6 +324,7 @@ test.describe
     await expect(
       page.getByRole('list', { name: 'Drafts' }).getByRole('link', {
         name: title,
+        exact: true,
       }),
     ).toBeVisible();
   });
@@ -371,7 +383,7 @@ test.describe
       await expect(
         page
           .getByRole('list', { name: 'Posts, newest first' })
-          .getByRole('link', { name: title }),
+          .getByRole('link', { name: title, exact: true }),
       ).toBeVisible();
       await page.getByRole('button', { name: 'Clear', exact: true }).click();
       await expect(page).not.toHaveURL(/[?&]q=/);
@@ -407,7 +419,9 @@ test.describe
 
     // The public post first, so the list is known to have arrived.
     await visitor.goto(`${fleetPath}/news`);
-    await expect(visitor.getByRole('link', { name: title })).toBeVisible();
+    await expect(
+      visitor.getByRole('link', { name: title, exact: true }),
+    ).toBeVisible();
     await expect(visitor.getByRole('link', { name: membersTitle })).toHaveCount(
       0,
     );
@@ -510,7 +524,7 @@ test.describe
     // A member now, so the Members-only post is theirs to read.
     await applicant.goto(`${fleetPath}/news`);
     await expect(
-      applicant.getByRole('link', { name: membersTitle }),
+      applicant.getByRole('link', { name: membersTitle, exact: true }),
     ).toBeVisible();
 
     // The public post's item first, so the feed is known to have arrived.
@@ -908,7 +922,7 @@ test.describe
 
     await page.goto(communityPath);
     await expect(
-      news.getByRole('link', { name: communityPostTitle }),
+      news.getByRole('link', { name: communityPostTitle, exact: true }),
     ).toBeVisible();
   });
 
@@ -1026,8 +1040,8 @@ test.describe
   }) => {
     const page = await as('owner');
 
-    for (const [label, slug] of Object.entries(SETTINGS_GUIDES)) {
-      await page.goto('/dashboard/settings');
+    for (const [label, { tab, slug }] of Object.entries(SETTINGS_GUIDES)) {
+      await page.goto(`/dashboard/settings?tab=${tab}`);
       await page.getByRole('link', { name: label, exact: true }).click();
       await expect(page).toHaveURL(`/help/${slug}`);
       await expect(page.locator('#help-guide-page h1')).toBeVisible();
