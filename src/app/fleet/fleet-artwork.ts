@@ -60,12 +60,13 @@ function pictureOf(
 /**
  * The scope's square emblem.
  *
- * @param source - The record's artwork columns.
+ * @param source - The record's emblem columns: a scope record, or a Fleet
+ *   as an Armada's pages name it.
  * @param variant - Which size to ask for.
  * @returns The emblem, or null when the scope has none.
  */
 export function emblemOf(
-  source: FleetArtworkSource,
+  source: Pick<FleetArtworkSource, 'emblemImageAlt' | 'emblemImageUrls'>,
   variant: string,
 ): FleetPicture | null {
   return pictureOf(source.emblemImageUrls?.[variant], source.emblemImageAlt);

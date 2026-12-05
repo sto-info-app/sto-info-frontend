@@ -35,7 +35,14 @@ export const ARMADA_HREF =
 export function armadaFleet(name: string): ArmadaFleetRef {
   const slug = name.toLowerCase().replace(/\s+/g, '-');
 
-  return { id: `fleet-${slug}`, name, slug, platformSegment: 'pc' };
+  return {
+    id: `fleet-${slug}`,
+    name,
+    slug,
+    platformSegment: 'pc',
+    emblemImageAlt: null,
+    emblemImageUrls: null,
+  };
 }
 
 /** A Fleet the reader may not see. */
@@ -44,6 +51,8 @@ export const HIDDEN_ARMADA_FLEET: ArmadaFleetRef = {
   name: null,
   slug: null,
   platformSegment: 'pc',
+  emblemImageAlt: null,
+  emblemImageUrls: null,
 };
 
 /**
