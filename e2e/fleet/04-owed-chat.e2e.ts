@@ -260,7 +260,7 @@ test.describe.serial('Chat, as its people use it', () => {
     await expect(owner).toHaveURL(/\/fleets\/communities\/[^/]+$/);
 
     await owner
-      .getByRole('link', { name: `Register a Fleet into ${communityName}` })
+      .getByRole('link', { name: `Register a Fleet here, in ${communityName}` })
       .click();
     await owner.getByLabel('Name, exactly as in game').fill(fleetName);
     await owner.getByLabel('Platform').selectOption({ label: 'Windows' });

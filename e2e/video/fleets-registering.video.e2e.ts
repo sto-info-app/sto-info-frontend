@@ -102,7 +102,9 @@ test('Registering a Community, Fleet or Armada', async ({
     );
     await click(
       page,
-      page.getByRole('link', { name: `Register a Fleet into ${COMMUNITY}` }),
+      page.getByRole('link', {
+        name: `Register a Fleet here, in ${COMMUNITY}`,
+      }),
     );
     await caption(
       page,
@@ -139,7 +141,9 @@ test('Registering a Community, Fleet or Armada', async ({
     await expect(page).toHaveURL(/\/fleets\/communities\/[^/]+$/);
     await click(
       page,
-      page.getByRole('link', { name: `Register an Armada into ${COMMUNITY}` }),
+      page.getByRole('link', {
+        name: `Register an Armada here, in ${COMMUNITY}`,
+      }),
     );
     await caption(
       page,

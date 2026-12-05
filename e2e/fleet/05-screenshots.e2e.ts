@@ -72,7 +72,7 @@ test('representative Fleet Community pages', async ({ as }, info) => {
   const communityPath = new URL(owner.url()).pathname;
 
   await owner
-    .getByRole('link', { name: `Register a Fleet into ${communityName}` })
+    .getByRole('link', { name: `Register a Fleet here, in ${communityName}` })
     .click();
   await owner.getByLabel('Name, exactly as in game').fill(fleetName);
   await owner.getByLabel('Platform').selectOption({ label: 'Windows' });

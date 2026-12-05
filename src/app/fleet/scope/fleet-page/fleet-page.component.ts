@@ -178,8 +178,8 @@ export class FleetPageComponent extends FleetScopePageDirective<ResolvedStoFleet
           fleet.slug,
         ),
         description:
-          `Check a roster export for ${fleet.exactGameName}, and then ` +
-          'import it',
+          `Import a roster export for ${fleet.exactGameName}, checking it ` +
+          'first',
       });
     }
 

@@ -200,7 +200,7 @@ test.describe.serial('Signed-in checks owed to site admins and Owners', () => {
     communityPath = new URL(page.url()).pathname;
 
     await page
-      .getByRole('link', { name: `Register a Fleet into ${communityName}` })
+      .getByRole('link', { name: `Register a Fleet here, in ${communityName}` })
       .click();
     await page.getByLabel('Name, exactly as in game').fill(fleetName);
     await page.getByLabel('Platform').selectOption({ label: 'Windows' });
@@ -729,7 +729,7 @@ test.describe.serial('Signed-in checks owed to site admins and Owners', () => {
 
     await page
       .getByRole('link', {
-        name: `Register a Fleet into ${secondCommunityName}`,
+        name: `Register a Fleet here, in ${secondCommunityName}`,
       })
       .click();
     await page.getByLabel('Name, exactly as in game').fill(fleetName);

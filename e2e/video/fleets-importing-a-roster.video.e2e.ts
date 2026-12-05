@@ -91,7 +91,7 @@ test('Importing a roster export', async ({ as, browser }, info) => {
     await pause(page, 3_500);
     await click(
       page,
-      page.getByRole('link', { name: /Check a roster export for/ }),
+      page.getByRole('link', { name: /Import a roster export for/ }),
     );
     await caption(
       page,

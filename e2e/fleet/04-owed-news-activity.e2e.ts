@@ -233,7 +233,7 @@ test.describe
     communityPath = new URL(page.url()).pathname;
 
     await page
-      .getByRole('link', { name: `Register a Fleet into ${communityName}` })
+      .getByRole('link', { name: `Register a Fleet here, in ${communityName}` })
       .click();
     await page.getByLabel('Name, exactly as in game').fill(fleetName);
     await page.getByLabel('Platform').selectOption({ label: 'Windows' });
@@ -263,7 +263,9 @@ test.describe
 
     await page.goto(communityPath);
     await page
-      .getByRole('link', { name: `Register an Armada into ${communityName}` })
+      .getByRole('link', {
+        name: `Register an Armada here, in ${communityName}`,
+      })
       .click();
     await page.getByLabel('Name, exactly as in game').fill(armadaName);
     await page.getByLabel('Platform').selectOption({ label: 'Windows' });
