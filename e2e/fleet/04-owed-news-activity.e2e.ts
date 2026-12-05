@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 
-import { expect, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 
 import { noViolations } from '../support/axe';
 import { backendSupport, backendSupportStarted } from '../support/backend';
@@ -22,7 +22,8 @@ import { tabAndEnter, tabTo } from '../support/keyboard';
  * first page; the notice asking whether a registered Character on an import
  * is its owner's, and none for an owner who answered first; a Fleet taken out
  * of its Armada with the keyboard alone, the Armada's tree and history and its
- * Community's Armadas and Fleets reading each step, and axe passing them (with
+ * Community's Armadas and Fleets reading each step, each Fleet's emblem square
+ * before its name (sc-1548), and axe passing them (with
  * the events journey, FC-052's Playwright criteria from FC-026 and FC-030);
  * Settings and its guides leading to each other; and none of those pages
  * scrolling sideways, down to 375px.
@@ -137,6 +138,35 @@ async function openArmadaTab(page: Page, name: string): Promise<void> {
     .last()
     .getByRole('link', { name, exact: true })
     .click();
+}
+
+/**
+ * Checks a Fleet's emblem square sits just before its name (sc-1548): the
+ * same 32px square whether it holds an emblem or stands blank, so the names
+ * line up.
+ *
+ * @param container - Where the Fleet is listed.
+ * @param fleetName - The Fleet's name, as its link reads.
+ */
+async function expectEmblemBeforeName(
+  container: Locator,
+  fleetName: string,
+): Promise<void> {
+  const link = container.getByRole('link', { name: fleetName });
+  const emblem = link.locator(
+    'xpath=preceding-sibling::app-armada-fleet-emblem[1]',
+  );
+
+  await expect(emblem).toBeAttached();
+
+  const square = await emblem.boundingBox();
+  const name = await link.boundingBox();
+
+  expect(square).not.toBeNull();
+  expect(name).not.toBeNull();
+  expect(square?.width).toBe(32);
+  expect(square?.height).toBe(32);
+  expect((square?.x ?? 0) + 32).toBeLessThanOrEqual(name?.x ?? 0);
 }
 
 /**
@@ -784,18 +814,18 @@ test.describe
 
     // The tree as the move left it, and the Community listing it.
     await owner.goto(armadaPath);
-    await expect(
-      tree
-        .getByRole('listitem')
-        .filter({ hasText: 'Alpha' })
-        .getByRole('link', { name: fleetName }),
-    ).toBeVisible();
+
+    const alphaRow = tree.getByRole('listitem').filter({ hasText: 'Alpha' });
+
+    await expect(alphaRow.getByRole('link', { name: fleetName })).toBeVisible();
+    await expectEmblemBeforeName(alphaRow, fleetName);
     await noViolations(owner, armadaPath);
 
     await owner.goto(communityPath);
     await expect(
       armadaEntry.getByRole('link', { name: fleetName }),
     ).toBeVisible();
+    await expectEmblemBeforeName(armadaEntry, fleetName);
 
     // Taken out with the keyboard alone, through its confirmation.
     await owner.goto(armadaPath);
