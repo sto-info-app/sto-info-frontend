@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { ArmadaFleetEmblemComponent } from 'src/app/fleet/armadas/armada-fleet-emblem/armada-fleet-emblem.component';
 import { ARMADA_POSITION_LABELS } from 'src/app/fleet/armadas/armada.constants';
 import {
   fleetLinkOf,
@@ -25,9 +26,9 @@ import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
  * Gammas under it.
  *
  * Nested lists rather than a drawing, so a keyboard, a screen reader and a
- * phone all follow the hierarchy the same way. Each Fleet says its position
- * and when it took it; a Fleet the reader may not see keeps its place
- * without its name. Two Fleets sharing a name get their Community's name
+ * phone all follow the hierarchy the same way. Each Fleet says its position,
+ * shows its emblem before its name (sc-1548) and says when it took its place;
+ * a Fleet the reader may not see keeps its place without its name or emblem. Two Fleets sharing a name get their Community's name
  * after it. For a manager, each Fleet offers Move… and Remove…, which the
  * page holding the tree answers.
  */
@@ -37,7 +38,12 @@ import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
   styleUrls: ['./armada-tree.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppDatePipe, NgTemplateOutlet, RouterLink],
+  imports: [
+    AppDatePipe,
+    ArmadaFleetEmblemComponent,
+    NgTemplateOutlet,
+    RouterLink,
+  ],
 })
 export class ArmadaTreeComponent {
   /** The Armada's shape. */

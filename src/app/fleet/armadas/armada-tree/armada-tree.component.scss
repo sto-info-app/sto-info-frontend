@@ -30,6 +30,16 @@
     text-transform: uppercase;
   }
 
+  // The emblem, then the name: one group, so the names line up at each level
+  // and a long name wraps beside its emblem on a phone.
+  &__identity {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+
   &__fleet {
     font-weight: 600;
     overflow-wrap: anywhere;

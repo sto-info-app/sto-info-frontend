@@ -106,6 +106,10 @@ describe('CommunityStructurePanelComponent', () => {
     ).toBe(
       '/fleets/communities/united-federation-alliance/fleets/pc/tenth-fleet',
     );
+    // Each Fleet in no Armada has its emblem's square before its name.
+    expect(
+      all('.community-structure__standalone li')[0].firstElementChild?.tagName,
+    ).toBe('APP-ARMADA-FLEET-EMBLEM');
   });
 
   it('says when every Fleet is in an Armada', () => {
