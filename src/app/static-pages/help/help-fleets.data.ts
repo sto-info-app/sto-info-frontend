@@ -261,7 +261,7 @@ const FLEET_BASICS_GUIDES: HelpGuide[] = [
         'Give its name and platform, choose “Check for existing records”, and read what comes back. Then tick the box saying you understand that nobody will be able to change or close the record afterwards, and choose Confirm. Two confirmations of one name make two records.',
       ],
       'How to add a banner and emblem': [
-        'The Owner and Admins, and anybody given “Manage artwork”, find an Artwork panel on the record’s page, with “Set the banner” and “Set the emblem”. On a Fleet nobody here runs, anybody signed in can fill an empty slot, and a filled one belongs to whoever filled it.',
+        'The Owner and Admins, and anybody given “Manage artwork”, find a panel on the record’s page named after it — Community Artwork, Armada Artwork or Fleet Artwork — with “Set the banner” and “Set the emblem”. On a Fleet nobody here runs, anybody signed in can fill an empty slot, and a filled one belongs to whoever filled it.',
         'The banner is the wide header, at least 2400 by 480 pixels; the emblem is the square badge, at least 300 by 300. Choose a JPG or PNG, select the area to keep, and describe it under “What does this picture show?” for anybody who cannot see it.',
         'Every picture is checked before it is used, and the page shows what it had until the check ends with Available or Rejected.',
       ],

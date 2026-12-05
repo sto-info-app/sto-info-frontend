@@ -440,6 +440,9 @@ describe('FleetPageComponent', () => {
         kind: 'STANDALONE_FLEET',
         fleetId: 'fleet-1',
       });
+      expect(drawn.kind === 'READY' && drawn.artwork?.heading).toBe(
+        'Fleet Artwork',
+      );
     });
 
     it('keeps the reserved segment when it corrects the address', () => {
@@ -497,6 +500,9 @@ describe('FleetPageComponent', () => {
         communityId: 'community-1',
         fleetId: 'fleet-1',
       });
+      expect(drawn.kind === 'READY' && drawn.artwork?.heading).toBe(
+        'Fleet Artwork',
+      );
       expect(drawn.kind === 'READY' && drawn.artwork?.scopeName).toBe(
         'Starfleet Command ',
       );

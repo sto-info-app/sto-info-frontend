@@ -8,6 +8,7 @@ import { FleetImageService } from 'src/app/fleet/fleet-image.service';
 import { FleetImageCropDialogComponent } from 'src/app/fleet/images/fleet-image-crop-dialog/fleet-image-crop-dialog.component';
 import { FleetScopeArtworkVm } from 'src/app/fleet/scope/fleet-scope-page.models';
 import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog/confirm-dialog.component';
+import { SectionFoldService } from 'src/app/shared/services/section-fold.service';
 
 import {
   ARTWORK_REMOVE_FAILED,
@@ -29,6 +30,7 @@ function artwork(
   return {
     target: { kind: 'COMMUNITY', communityId: 'community-1' },
     scopeName: 'Jupiter Force',
+    heading: 'Community Artwork',
     slots: [
       {
         slot: FleetImageSlot.BANNER,
@@ -109,6 +111,28 @@ describe('FleetScopeArtworkComponent', () => {
 
     expect(element.textContent).toContain('Banner');
     expect(element.textContent).not.toContain('Emblem');
+  });
+
+  /*
+   * With nothing set, or nothing described, the slots alone do not say whose
+   * banner and emblem these are, so the heading has to.
+   */
+  it('is headed after the kind of record it belongs to', () => {
+    const element = render();
+
+    expect(
+      element.querySelector('.lcars-panel__name')?.textContent?.trim(),
+    ).toBe('Community Artwork');
+  });
+
+  // Keyed by the heading every panel shared before, so one somebody folded
+  // then stays folded under its new name.
+  it('remembers its fold by the old shared heading', () => {
+    const isFolded = jest.spyOn(TestBed.inject(SectionFoldService), 'isFolded');
+
+    render();
+
+    expect(isFolded).toHaveBeenCalledWith('panel:Artwork');
   });
 
   it('says which slots are empty', () => {

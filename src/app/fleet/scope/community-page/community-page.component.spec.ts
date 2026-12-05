@@ -508,6 +508,9 @@ describe('CommunityPageComponent', () => {
         kind: 'COMMUNITY',
         communityId: 'community-1',
       });
+      expect(drawn.kind === 'READY' && drawn.artwork?.heading).toBe(
+        'Community Artwork',
+      );
     });
 
     /*

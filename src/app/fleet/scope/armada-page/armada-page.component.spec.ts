@@ -360,6 +360,9 @@ describe('ArmadaPageComponent', () => {
         communityId: 'community-1',
         armadaId: 'armada-1',
       });
+      expect(drawn.kind === 'READY' && drawn.artwork?.heading).toBe(
+        'Armada Artwork',
+      );
     });
 
     /*
