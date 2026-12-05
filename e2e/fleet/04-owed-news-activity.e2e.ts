@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 
-import { expect, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 
 import { noViolations } from '../support/axe';
 import { backendSupport, backendSupportStarted } from '../support/backend';
@@ -22,7 +22,8 @@ import { tabAndEnter, tabTo } from '../support/keyboard';
  * first page; the notice asking whether a registered Character on an import
  * is its owner's, and none for an owner who answered first; a Fleet taken out
  * of its Armada with the keyboard alone, the Armada's tree and history and its
- * Community's Armadas and Fleets reading each step, and axe passing them (with
+ * Community's Armadas and Fleets reading each step, each Fleet's emblem square
+ * before its name (sc-1548), and axe passing them (with
  * the events journey, FC-052's Playwright criteria from FC-026 and FC-030);
  * Settings and its guides leading to each other; and none of those pages
  * scrolling sideways, down to 375px.
@@ -37,15 +38,26 @@ const PICTURE = resolve('e2e/fixtures/picture.png');
 /** What a post's page says for a post it will not show the reader. */
 const NOT_FOUND = /No post answers to that address\./;
 
-/** Each help link on Settings, and the guide it should open. */
-const SETTINGS_GUIDES: Readonly<Record<string, string>> = {
-  'Help with Settings': 'your-settings',
-  'Help with Privacy Mode': 'privacy-mode',
-  'Help with staying signed in': 'staying-signed-in',
-  'Help with dates and times': 'dates-and-times',
-  'Help with Fleet settings': 'fleet-settings',
-  'Help with notifications': 'what-you-are-notified-about',
-  'Help with Custom Tracking': 'what-custom-tracking-is',
+/**
+ * Each help link on Settings, the tab it sits on, and the guide it should
+ * open. Settings shows one tab at a time, named in its address.
+ */
+const SETTINGS_GUIDES: Readonly<
+  Record<string, { readonly tab: string; readonly slug: string }>
+> = {
+  'Help with Settings': { tab: 'account', slug: 'your-settings' },
+  'Help with Privacy Mode': { tab: 'account', slug: 'privacy-mode' },
+  'Help with staying signed in': { tab: 'account', slug: 'staying-signed-in' },
+  'Help with dates and times': { tab: 'account', slug: 'dates-and-times' },
+  'Help with Fleet settings': { tab: 'fleet', slug: 'fleet-settings' },
+  'Help with notifications': {
+    tab: 'notifications',
+    slug: 'what-you-are-notified-about',
+  },
+  'Help with Custom Tracking': {
+    tab: 'custom-tracking',
+    slug: 'what-custom-tracking-is',
+  },
 };
 
 /**
@@ -140,6 +152,35 @@ async function openArmadaTab(page: Page, name: string): Promise<void> {
 }
 
 /**
+ * Checks a Fleet's emblem square sits just before its name (sc-1548): the
+ * same 32px square whether it holds an emblem or stands blank, so the names
+ * line up.
+ *
+ * @param container - Where the Fleet is listed.
+ * @param fleetName - The Fleet's name, as its link reads.
+ */
+async function expectEmblemBeforeName(
+  container: Locator,
+  fleetName: string,
+): Promise<void> {
+  const link = container.getByRole('link', { name: fleetName });
+  const emblem = link.locator(
+    'xpath=preceding-sibling::app-armada-fleet-emblem[1]',
+  );
+
+  await expect(emblem).toBeAttached();
+
+  const square = await emblem.boundingBox();
+  const name = await link.boundingBox();
+
+  expect(square).not.toBeNull();
+  expect(name).not.toBeNull();
+  expect(square?.width).toBe(32);
+  expect(square?.height).toBe(32);
+  expect((square?.x ?? 0) + 32).toBeLessThanOrEqual(name?.x ?? 0);
+}
+
+/**
  * Records one track of a holding at a tier, as the Owner does on the
  * Holdings tab.
  *
@@ -203,7 +244,7 @@ test.describe
     communityPath = new URL(page.url()).pathname;
 
     await page
-      .getByRole('link', { name: `Register a Fleet into ${communityName}` })
+      .getByRole('link', { name: `Register a Fleet here, in ${communityName}` })
       .click();
     await page.getByLabel('Name, exactly as in game').fill(fleetName);
     await page.getByLabel('Platform').selectOption({ label: 'Windows' });
@@ -233,7 +274,9 @@ test.describe
 
     await page.goto(communityPath);
     await page
-      .getByRole('link', { name: `Register an Armada into ${communityName}` })
+      .getByRole('link', {
+        name: `Register an Armada here, in ${communityName}`,
+      })
       .click();
     await page.getByLabel('Name, exactly as in game').fill(armadaName);
     await page.getByLabel('Platform').selectOption({ label: 'Windows' });
@@ -252,7 +295,7 @@ test.describe
     await expect(
       visitor
         .getByRole('list', { name: 'Posts, newest first' })
-        .getByRole('link', { name: armadaPost }),
+        .getByRole('link', { name: armadaPost, exact: true }),
     ).toBeVisible();
   });
 
@@ -281,6 +324,7 @@ test.describe
     await expect(
       page.getByRole('list', { name: 'Drafts' }).getByRole('link', {
         name: title,
+        exact: true,
       }),
     ).toBeVisible();
   });
@@ -339,7 +383,7 @@ test.describe
       await expect(
         page
           .getByRole('list', { name: 'Posts, newest first' })
-          .getByRole('link', { name: title }),
+          .getByRole('link', { name: title, exact: true }),
       ).toBeVisible();
       await page.getByRole('button', { name: 'Clear', exact: true }).click();
       await expect(page).not.toHaveURL(/[?&]q=/);
@@ -375,7 +419,9 @@ test.describe
 
     // The public post first, so the list is known to have arrived.
     await visitor.goto(`${fleetPath}/news`);
-    await expect(visitor.getByRole('link', { name: title })).toBeVisible();
+    await expect(
+      visitor.getByRole('link', { name: title, exact: true }),
+    ).toBeVisible();
     await expect(visitor.getByRole('link', { name: membersTitle })).toHaveCount(
       0,
     );
@@ -478,7 +524,7 @@ test.describe
     // A member now, so the Members-only post is theirs to read.
     await applicant.goto(`${fleetPath}/news`);
     await expect(
-      applicant.getByRole('link', { name: membersTitle }),
+      applicant.getByRole('link', { name: membersTitle, exact: true }),
     ).toBeVisible();
 
     // The public post's item first, so the feed is known to have arrived.
@@ -784,18 +830,18 @@ test.describe
 
     // The tree as the move left it, and the Community listing it.
     await owner.goto(armadaPath);
-    await expect(
-      tree
-        .getByRole('listitem')
-        .filter({ hasText: 'Alpha' })
-        .getByRole('link', { name: fleetName }),
-    ).toBeVisible();
+
+    const alphaRow = tree.getByRole('listitem').filter({ hasText: 'Alpha' });
+
+    await expect(alphaRow.getByRole('link', { name: fleetName })).toBeVisible();
+    await expectEmblemBeforeName(alphaRow, fleetName);
     await noViolations(owner, armadaPath);
 
     await owner.goto(communityPath);
     await expect(
       armadaEntry.getByRole('link', { name: fleetName }),
     ).toBeVisible();
+    await expectEmblemBeforeName(armadaEntry, fleetName);
 
     // Taken out with the keyboard alone, through its confirmation.
     await owner.goto(armadaPath);
@@ -876,7 +922,7 @@ test.describe
 
     await page.goto(communityPath);
     await expect(
-      news.getByRole('link', { name: communityPostTitle }),
+      news.getByRole('link', { name: communityPostTitle, exact: true }),
     ).toBeVisible();
   });
 
@@ -994,8 +1040,8 @@ test.describe
   }) => {
     const page = await as('owner');
 
-    for (const [label, slug] of Object.entries(SETTINGS_GUIDES)) {
-      await page.goto('/dashboard/settings');
+    for (const [label, { tab, slug }] of Object.entries(SETTINGS_GUIDES)) {
+      await page.goto(`/dashboard/settings?tab=${tab}`);
       await page.getByRole('link', { name: label, exact: true }).click();
       await expect(page).toHaveURL(`/help/${slug}`);
       await expect(page.locator('#help-guide-page h1')).toBeVisible();

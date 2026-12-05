@@ -21,13 +21,25 @@
   }
 
   // The position and the date take the colour of the section the tree is
-  // drawn in, so a tree reads as part of its block.
+  // drawn in, so a tree reads as part of its block. Each level has one
+  // position, so the names at a level line up without a fixed width; the
+  // margin, with the space after it, matches the gap before the name.
   &__position {
     display: inline-block;
-    min-width: 4.5rem;
+    margin-right: 0.25rem;
     color: var(--lcars-accent, #{vars.$lcars-sky});
     font-weight: 600;
     text-transform: uppercase;
+  }
+
+  // The emblem, then the name: one group, so the names line up at each level
+  // and a long name wraps beside its emblem on a phone.
+  &__identity {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    max-width: 100%;
+    vertical-align: middle;
   }
 
   &__fleet {

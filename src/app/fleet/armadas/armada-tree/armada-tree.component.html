@@ -7,17 +7,22 @@
   <!-- &ngsp; keeps the space Angular would strip, so the position and the
        name read as two words, not only look like them. -->
   <span class="armada-tree__position">{{ labelOf(node) }}</span>&ngsp;
-  @if (linkOf(node); as link) {
-    <a
-      class="armada-tree__fleet"
-      [routerLink]="link"
-      >{{ name(node.fleet) }}</a
-    >
-  } @else {
-    <span class="armada-tree__fleet armada-tree__fleet--hidden">{{
-      name(node.fleet)
-    }}</span>
-  }
+  <!-- The emblem and the name kept together, so on a phone the name wraps
+       beside its emblem rather than leaving it behind on the line above. -->
+  <span class="armada-tree__identity">
+    <app-armada-fleet-emblem [fleet]="node.fleet" />
+    @if (linkOf(node); as link) {
+      <a
+        class="armada-tree__fleet"
+        [routerLink]="link"
+        >{{ name(node.fleet) }}</a
+      >
+    } @else {
+      <span class="armada-tree__fleet armada-tree__fleet--hidden">{{
+        name(node.fleet)
+      }}</span>
+    }
+  </span>
   <span class="armada-tree__since">
     since {{ node.since | appDate: 'mediumDate' }}
   </span>

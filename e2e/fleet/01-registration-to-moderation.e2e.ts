@@ -83,7 +83,7 @@ test.describe
 
     await page.goto(communityPath);
     await page
-      .getByRole('link', { name: `Register a Fleet into ${communityName}` })
+      .getByRole('link', { name: `Register a Fleet here, in ${communityName}` })
       .click();
     await page.getByLabel('Name, exactly as in game').fill(fleetName);
     await page.getByLabel('Platform').selectOption({ label: 'Windows' });
@@ -102,7 +102,9 @@ test.describe
 
     await page.goto(communityPath);
     await page
-      .getByRole('link', { name: `Register an Armada into ${communityName}` })
+      .getByRole('link', {
+        name: `Register an Armada here, in ${communityName}`,
+      })
       .click();
     await page
       .getByLabel('Name, exactly as in game')
@@ -149,7 +151,7 @@ test.describe
     await page.goto(fleetPath);
     await page
       .getByRole('link', {
-        name: `Check a roster export for ${fleetName}, and then import it`,
+        name: `Import a roster export for ${fleetName}, checking it first`,
       })
       .click();
     await page.getByLabel('The export, as the game wrote it').setInputFiles({

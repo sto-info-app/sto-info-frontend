@@ -621,7 +621,7 @@ describe('CommunityPageComponent', () => {
             'fleets',
             'register',
           ],
-          description: expect.stringContaining('Register a Fleet into'),
+          description: expect.stringContaining('Register a Fleet here, in'),
         },
         {
           label: 'Register an Armada here',
@@ -632,7 +632,7 @@ describe('CommunityPageComponent', () => {
             'armadas',
             'register',
           ],
-          description: expect.stringContaining('Register an Armada into'),
+          description: expect.stringContaining('Register an Armada here, in'),
         },
       ]);
       expect(

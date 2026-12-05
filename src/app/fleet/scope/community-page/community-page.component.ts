@@ -109,12 +109,12 @@ export class CommunityPageComponent extends FleetScopePageDirective<ResolvedFlee
         {
           label: 'Register a Fleet here',
           link: [...communityLink, 'fleets', 'register'],
-          description: `Register a Fleet into ${community.name}`,
+          description: `Register a Fleet here, in ${community.name}`,
         },
         {
           label: 'Register an Armada here',
           link: [...communityLink, 'armadas', 'register'],
-          description: `Register an Armada into ${community.name}`,
+          description: `Register an Armada here, in ${community.name}`,
         },
       );
     }

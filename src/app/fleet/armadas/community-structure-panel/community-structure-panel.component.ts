@@ -14,6 +14,7 @@ import {
   fleetNamer,
   FleetNamer,
 } from 'src/app/fleet/armadas/armada.utils';
+import { ArmadaFleetEmblemComponent } from 'src/app/fleet/armadas/armada-fleet-emblem/armada-fleet-emblem.component';
 import { ArmadaTreeComponent } from 'src/app/fleet/armadas/armada-tree/armada-tree.component';
 import { FleetArmadaService } from 'src/app/fleet/armadas/fleet-armada.service';
 import { FLEET_LINKS } from 'src/app/fleet/fleet-links';
@@ -47,7 +48,12 @@ export interface CommunityStructurePanelVm {
   styleUrls: ['./community-structure-panel.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ArmadaTreeComponent, LcarsPanelComponent, RouterLink],
+  imports: [
+    ArmadaFleetEmblemComponent,
+    ArmadaTreeComponent,
+    LcarsPanelComponent,
+    RouterLink,
+  ],
 })
 export class CommunityStructurePanelComponent {
   private readonly _armadas = inject(FleetArmadaService);

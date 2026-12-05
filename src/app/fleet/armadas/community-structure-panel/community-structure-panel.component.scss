@@ -20,11 +20,17 @@
     color: var(--lcars-accent, #{vars.$lcars-sky});
   }
 
+  // Each Fleet's emblem before its name (sc-1548), so the list drops its
+  // bullets and lines the names up after the emblems instead.
   &__standalone {
     margin: 0;
-    padding-left: 1.25rem;
+    padding-left: 0;
+    list-style: none;
 
     li {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
       padding: 0.2rem 0;
       overflow-wrap: anywhere;
     }

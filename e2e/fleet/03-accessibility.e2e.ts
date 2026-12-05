@@ -50,7 +50,7 @@ test.describe.serial('Fleet Community, mechanically accessible', () => {
     communityPath = new URL(page.url()).pathname;
 
     await page
-      .getByRole('link', { name: `Register a Fleet into ${communityName}` })
+      .getByRole('link', { name: `Register a Fleet here, in ${communityName}` })
       .click();
     await page
       .getByLabel('Name, exactly as in game')
