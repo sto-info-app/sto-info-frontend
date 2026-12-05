@@ -90,6 +90,14 @@ export interface FleetScopeArtworkVm {
   /** The record's name, for the dialogue's heading. */
   readonly scopeName: string;
 
+  /**
+   * The panel's heading, naming the kind of record: "Community Artwork",
+   * "Armada Artwork" or "Fleet Artwork". The kind rather than the name, so
+   * the panel says whose pictures these are even when neither has a
+   * description yet.
+   */
+  readonly heading: string;
+
   /** The banner and the emblem, in that order. */
   readonly slots: readonly FleetScopeArtworkSlotVm[];
 }
