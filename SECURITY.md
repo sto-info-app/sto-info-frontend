@@ -39,13 +39,13 @@ Automated security testing is performed on every pull request and on a regular s
 
 ## Known Dependency Advisory Follow-up
 
-Both the production audit gate (`npm audit --audit-level=high --omit=dev`) and the full dependency audit (`npm audit`) report **zero advisories at any severity** (last verified 2026-12-02). The `deepmerge` advisory (GHSA-gcqx-w48m-w2h4), which Jest still brings in through `jest-config`, was withdrawn on 2026-11-16. `braces` via `stylelint` (GHSA-vfj7-8cjw-p6xm) is not reported, although `braces@3.0.3` is still installed. See `docs/security.md` for both.
+Both the production audit gate (`npm audit --audit-level=high --omit=dev`) and the full dependency audit (`npm audit`) report **zero advisories at any severity** (last verified 2026-12-09). The `deepmerge` advisory (GHSA-gcqx-w48m-w2h4), which Jest still brings in through `jest-config`, was withdrawn on 2026-11-16. `braces` via `stylelint` (GHSA-vfj7-8cjw-p6xm) is not reported, although `braces@3.0.3` is still installed. See `docs/security.md` for both.
 
 Active overrides are intentionally limited to advisories that still require forced transitive versions. One is in the production tree, and the rest are in the development tree:
 
 - `ws` (versions `8.0.0` to `8.22.x` only) for GHSA-37g9-w4hg-h9qr, under `socket.io-client` → `engine.io-client`. This is the production one: without it the production audit gate fails.
-- `glob` (versions `9.0.0` to `14.0.5` only) for GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c.
-- `minimatch` (versions `7.0.0` to `11.0.7` only) for GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4.
+- `glob` (versions `9.0.0` to `14.0.5` only) for GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g.
+- `minimatch` (versions `7.0.0` to `11.0.9` only) for GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 and GHSA-3924-r96c-gp9w.
 - `qs` for GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g and GHSA-6pq8-jhm2-2vcw.
 
 The `argparse`, `compression` and `vite` overrides were removed on 2026-11-13: the `sprintf-js` advisory behind `argparse` (GHSA-hp3w-g68c-fv3c) was withdrawn, and `serve` and `@angular/build` now pin the patched `compression` and `vite` themselves. The `@puppeteer/browsers`, `basic-ftp`, `tmp` and `uuid` overrides existed only for `@lhci/cli` and were removed with it on 2026-10-27.
