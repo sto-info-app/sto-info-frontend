@@ -229,10 +229,10 @@ npm audit
 
 If `npm ls` shows versions outside the table above, the lockfile may be stale or dependency constraints changed. No `glob` should be between `9.0.0` and `14.0.5`, no `minimatch` between `7.0.0` and `11.0.9`, and no `ws` between `8.0.0` and `8.22.x`; `compression` should be `1.8.2` or later and `vite` `8.3.5` or later without an override.
 
-Current expected audit state (last verified 2026-12-09):
+Current expected audit state (last verified 2026-12-17):
 
 - `npm audit --omit=dev`: `0 vulnerabilities`. Without the `ws` override it reports `ws` GHSA-37g9-w4hg-h9qr (high), which fails CI's `npm audit --audit-level=high --omit=dev`.
-- `npm audit`: `0 vulnerabilities`. The `deepmerge` advisory it used to report was withdrawn on 2026-11-16; see [Known advisory with no remediation](#known-advisory-with-no-remediation).
+- `npm audit`: `0 vulnerabilities`. On 2026-12-17 a lock refresh cleared two development-tree advisories without an override: `css-what` `8.0.0` → `8.1.0` (under `@angular/build` → `beasties`) for [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4), and the `semver@6` copies under Jest and Istanbul `6.3.1` → `6.3.2` for [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). Both are moderate. The `deepmerge` advisory it used to report was withdrawn on 2026-11-16; see [Known advisory with no remediation](#known-advisory-with-no-remediation).
 - The active overrides only cover dependencies that still need forced versions; removing any one of the four reintroduces an advisory. This was re-confirmed on 2026-12-09 by removing each entry in turn, resolving the lock file again and re-auditing: without `glob` the audit reports GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g, without `minimatch` GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4, without `qs` its four advisories, and without `ws` GHSA-37g9-w4hg-h9qr.
 
 ## Update process
