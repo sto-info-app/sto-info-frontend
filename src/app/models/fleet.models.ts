@@ -815,11 +815,23 @@ export interface CharacterFleetSummary {
   communitySlug: string | null;
 }
 
+/**
+ * The Fleet on one of a Character's own Fleet cards, with the emblem to draw
+ * on it. Both are null for a Fleet with no emblem, and for one the owner may
+ * no longer see.
+ */
+export interface CharacterFleetCard extends CharacterFleetSummary {
+  emblemImageAlt: string | null;
+
+  /** The emblem's signed addresses by variant, from the API (FC-040). */
+  emblemImageUrls: Record<string, string> | null;
+}
+
 /** One entry in a Character's own Fleet history. */
 export interface CharacterFleetMembership {
   id: string;
   characterId: string;
-  fleet: CharacterFleetSummary;
+  fleet: CharacterFleetCard;
   validFrom: string;
 
   /** Null while this is the current one. */
@@ -836,7 +848,7 @@ export interface CharacterFleetMembership {
 export interface CharacterFleetProposal {
   id: string;
   characterId: string;
-  fleet: CharacterFleetSummary;
+  fleet: CharacterFleetCard;
   state: CharacterFleetProposalState;
 
   /** When the evidence says the association was true. */

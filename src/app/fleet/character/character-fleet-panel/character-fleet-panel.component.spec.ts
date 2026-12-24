@@ -47,6 +47,8 @@ function summary(
     platformSegment: 'windows',
     communityName: 'United Federation Alliance',
     communitySlug: 'united-federation-alliance',
+    emblemImageAlt: null,
+    emblemImageUrls: null,
     ...overrides,
   };
 }
@@ -224,6 +226,67 @@ describe('CharacterFleetPanelComponent', () => {
           .querySelector('.character-fleet__privacy a')
           ?.getAttribute('href'),
       ).toBe('/contact');
+    });
+  });
+
+  // sc-1564: each card draws the emblem its Fleet has, or the usual
+  // placeholder.
+  describe("the Fleet's emblem", () => {
+    /**
+     * Renders a current, a past and a proposed Fleet.
+     *
+     * @param emblemFor - The emblem fields of each, by its name.
+     * @returns The picture drawn on each card, in page order.
+     */
+    const pictures = (
+      emblemFor: (name: string) => Partial<CharacterFleetMembership['fleet']>,
+    ): HTMLImageElement[] => {
+      const named = (id: string) => summary({ id, ...emblemFor(id) });
+
+      service.history.mockReturnValue(
+        of([
+          membership({ id: 'now', fleet: named('current') }),
+          membership({
+            id: 'then',
+            fleet: named('past'),
+            validTo: '2026-06-01T00:00:00.000Z',
+          }),
+        ]),
+      );
+      service.proposals.mockReturnValue(
+        of([proposal({ fleet: named('proposed') })]),
+      );
+      render();
+
+      return Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll(
+          'img.fleet-scope-card__emblem',
+        ),
+      );
+    };
+
+    it('is drawn on the proposed, current and past cards', () => {
+      const drawn = pictures(name => ({
+        emblemImageAlt: `${name} badge`,
+        emblemImageUrls: { square100: `https://signed.test/${name}?sig=1` },
+      }));
+
+      expect(drawn.map(each => [each.src, each.alt])).toEqual([
+        ['https://signed.test/proposed?sig=1', 'proposed badge'],
+        ['https://signed.test/current?sig=1', 'current badge'],
+        ['https://signed.test/past?sig=1', 'past badge'],
+      ]);
+    });
+
+    it('gives way to the placeholder where none was sent', () => {
+      const drawn = pictures(() => ({}));
+
+      expect(drawn).toHaveLength(3);
+      expect(
+        drawn.every(each =>
+          each.classList.contains('fleet-scope-card__emblem--unavailable'),
+        ),
+      ).toBe(true);
     });
   });
 
