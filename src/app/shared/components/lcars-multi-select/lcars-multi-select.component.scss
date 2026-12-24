@@ -1,0 +1,72 @@
+@use 'lcars-variables' as vars;
+@use 'lcars-mixins' as mixins;
+
+:host {
+  display: block;
+}
+
+// The block and its label are the global `.lcars-select-container`; the button
+// inside stands where a native select would and wears the same face.
+.multi-select__trigger {
+  @include mixins.lcars-bare-button;
+  @include mixins.lcars-select-face;
+
+  &:focus-visible {
+    outline: 2px solid vars.$a11y-black;
+    outline-offset: -8px;
+    border-radius: 30px;
+  }
+}
+
+// Block, so the label and what is chosen are read out as separate words.
+.multi-select__summary {
+  display: block;
+
+  // Fills the button without adding to its width, so choosing something with a
+  // long name shortens it rather than widening the column around the control.
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The list drops over what is beneath it, edged in the control's own colour. A
+// fieldset, for its group role, without the margin a group on the page has.
+.multi-select__panel {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  max-height: min(20rem, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem;
+  border: 2px solid var(--lcars-accent, #{vars.$lcars-perano});
+  border-radius: 1rem;
+  background: vars.$lcars-field-bg-focus;
+  color: vars.$a11y-white;
+}
+
+// The whole row is the target, tall enough for a thumb.
+.multi-select__option {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+
+  // As written, as the closed control shows it, not in the theme's capitals.
+  text-transform: none;
+
+  &:hover {
+    background: vars.$white-a10;
+  }
+}
+
+.multi-select__empty {
+  margin: 0;
+  padding: 0.5rem;
+  font-size: 0.9rem;
+}

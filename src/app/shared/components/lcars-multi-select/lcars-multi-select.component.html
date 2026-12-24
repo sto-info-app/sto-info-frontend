@@ -1,0 +1,55 @@
+<div
+  #origin="cdkOverlayOrigin"
+  cdkOverlayOrigin
+  class="lcars-select-container">
+  <button
+    #trigger
+    type="button"
+    class="multi-select__trigger"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? panelId : null"
+    [attr.title]="chosenNames()"
+    (click)="toggle()"
+    (keydown.arrowdown)="openFromArrow($event)"
+    (focusout)="onFocusOut($event)">
+    <span
+      class="select-label"
+      [id]="labelId"
+      >{{ label() }}</span
+    >
+    <span class="multi-select__summary">{{ summary() }}</span>
+  </button>
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  cdkConnectedOverlayUsePopover="inline"
+  cdkConnectedOverlayMatchWidth
+  cdkConnectedOverlayPanelClass="lcars-drop-down-pane"
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="positions"
+  (overlayKeydown)="onOverlayKeydown($event)"
+  (overlayOutsideClick)="close()"
+  (detach)="close()">
+  <fieldset
+    #panel
+    class="multi-select__panel"
+    [id]="panelId"
+    [attr.aria-labelledby]="labelId"
+    (focusout)="onFocusOut($event)">
+    @for (option of options(); track option.value; let index = $index) {
+      <label class="multi-select__option">
+        <input
+          #box
+          type="checkbox"
+          [checked]="isSelected(option.value)"
+          (change)="toggleOption(option.value)"
+          (keydown)="onBoxKeydown($event, index)" />
+        <span>{{ option.label }}</span>
+      </label>
+    } @empty {
+      <p class="multi-select__empty">Nothing to choose from.</p>
+    }
+  </fieldset>
+</ng-template>

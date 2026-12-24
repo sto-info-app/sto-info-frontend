@@ -7,8 +7,10 @@ import {
   inject,
   OnDestroy,
   OnInit,
+  Signal,
   signal,
   ViewChild,
+  WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -30,6 +32,7 @@ import { ConfirmDialogComponent } from 'src/app/shared/components/confirm-dialog
 import { EndeavourRankBadgeComponent } from 'src/app/shared/components/endeavour-rank-badge/endeavour-rank-badge.component';
 import { LcarsCollapsibleBarComponent } from 'src/app/shared/components/lcars-collapsible-bar/lcars-collapsible-bar.component';
 import { LcarsErrorMessageComponent } from 'src/app/shared/components/lcars-error-message/lcars-error-message.component';
+import { LcarsMultiSelectComponent } from 'src/app/shared/components/lcars-multi-select/lcars-multi-select.component';
 import { LoadingBarComponent } from 'src/app/shared/components/loading-bar/loading-bar.component';
 import {
   BASE_CLOUDFLARE_IMAGES_URL,
@@ -83,6 +86,17 @@ interface CharacterFilterOptionsVm {
   recruitTypes: string[];
 }
 
+/** One of the side column's drop-downs, and the captain field it narrows by. */
+interface CharacterChoiceFilter {
+  label: string;
+  /** What the drop-down says with nothing ticked. */
+  allText: string;
+  options: Signal<string[]>;
+  selected: WritableSignal<readonly string[]>;
+  /** Reads the field from a captain, undefined where it is not recorded. */
+  valueOf: (character: Character) => string | undefined;
+}
+
 @Component({
   selector: 'app-account-detail',
   templateUrl: './account-detail.component.html',
@@ -97,6 +111,7 @@ interface CharacterFilterOptionsVm {
     LoadingBarComponent,
     LcarsCollapsibleBarComponent,
     LcarsErrorMessageComponent,
+    LcarsMultiSelectComponent,
     MatButtonModule,
     MatDialogModule,
     EndeavourRankBadgeComponent,
@@ -146,19 +161,19 @@ export class AccountDetailComponent
   /** Free-text search filter. */
   readonly searchText = signal('');
   /** Rank level-range filter. */
-  readonly filterRank = signal('');
+  readonly filterRank = signal<readonly string[]>([]);
   /** Species filter. */
-  readonly filterSpecies = signal('');
+  readonly filterSpecies = signal<readonly string[]>([]);
   /** Faction filter. */
-  readonly filterFaction = signal('');
+  readonly filterFaction = signal<readonly string[]>([]);
   /** General-faction (allegiance) filter. */
-  readonly filterGeneralFaction = signal('');
+  readonly filterGeneralFaction = signal<readonly string[]>([]);
   /** Sex filter. */
-  readonly filterSex = signal('');
+  readonly filterSex = signal<readonly string[]>([]);
   /** Career-class filter. */
-  readonly filterClass = signal('');
+  readonly filterClass = signal<readonly string[]>([]);
   /** Recruit-type filter. */
-  readonly filterRecruitType = signal('');
+  readonly filterRecruitType = signal<readonly string[]>([]);
   /** Whether to show only pinned captains. */
   readonly pinnedOnly = signal(false);
 
@@ -271,17 +286,68 @@ export class AccountDetailComponent
     };
   });
 
-  /** Number of currently active filters. */
+  /**
+   * The drop-down filters, in the order they are shown. A captain matches one
+   * by having any of its ticked values, and has to match all of them.
+   */
+  readonly choiceFilters: readonly CharacterChoiceFilter[] = [
+    {
+      label: 'Level Range',
+      allText: 'All Levels',
+      options: this.uniqueRanks,
+      selected: this.filterRank,
+      valueOf: character => character.rank?.levelRange,
+    },
+    {
+      label: 'Species',
+      allText: 'All Species',
+      options: this.uniqueSpecies,
+      selected: this.filterSpecies,
+      valueOf: character => character.species?.name,
+    },
+    {
+      label: 'Allegiance',
+      allText: 'All Allegiances',
+      options: this.uniqueGeneralFactions,
+      selected: this.filterGeneralFaction,
+      valueOf: character => character.generalFaction?.name,
+    },
+    {
+      label: 'Faction',
+      allText: 'All Factions',
+      options: this.uniqueFactions,
+      selected: this.filterFaction,
+      valueOf: character => character.faction?.name,
+    },
+    {
+      label: 'Class',
+      allText: 'All Classes',
+      options: this.uniqueClasses,
+      selected: this.filterClass,
+      valueOf: character => character.class?.name,
+    },
+    {
+      label: 'Sex',
+      allText: 'All Sexes',
+      options: this.uniqueSexes,
+      selected: this.filterSex,
+      valueOf: character => character.sex?.name,
+    },
+    {
+      label: 'Recruit Type',
+      allText: 'All Recruit Types',
+      options: this.uniqueRecruitTypes,
+      selected: this.filterRecruitType,
+      valueOf: character => character.recruitType?.name,
+    },
+  ];
+
+  /** Number of currently active filters, however many values each has. */
   readonly activeFilterCount = computed(() => {
-    let count = 0;
+    let count = this.choiceFilters.filter(
+      filter => filter.selected().length > 0,
+    ).length;
     if (this.searchText()) count++;
-    if (this.filterRank()) count++;
-    if (this.filterSpecies()) count++;
-    if (this.filterFaction()) count++;
-    if (this.filterGeneralFaction()) count++;
-    if (this.filterSex()) count++;
-    if (this.filterClass()) count++;
-    if (this.filterRecruitType()) count++;
     if (this.pinnedOnly()) count++;
     return count;
   });
@@ -393,17 +459,14 @@ export class AccountDetailComponent
 
     if (this.pinnedOnly() && !c.pinnedAt) return false;
 
-    return (
-      [
-        [this.filterRank(), c.rank?.levelRange],
-        [this.filterSpecies(), c.species?.name],
-        [this.filterFaction(), c.faction?.name],
-        [this.filterGeneralFaction(), c.generalFaction?.name],
-        [this.filterSex(), c.sex?.name],
-        [this.filterClass(), c.class?.name],
-        [this.filterRecruitType(), c.recruitType?.name],
-      ] as [string, string | undefined][]
-    ).every(([filter, value]) => !filter || value === filter);
+    return this.choiceFilters.every(({ selected, valueOf }) => {
+      const wanted = selected();
+      const value = valueOf(c);
+
+      return (
+        wanted.length === 0 || (value !== undefined && wanted.includes(value))
+      );
+    });
   }
 
   private _matchesSearch(c: Character): boolean {
@@ -420,13 +483,7 @@ export class AccountDetailComponent
   /** Resets all active filters to their default empty values. */
   clearFilters(): void {
     this.searchText.set('');
-    this.filterRank.set('');
-    this.filterSpecies.set('');
-    this.filterFaction.set('');
-    this.filterGeneralFaction.set('');
-    this.filterSex.set('');
-    this.filterClass.set('');
-    this.filterRecruitType.set('');
+    this.choiceFilters.forEach(filter => filter.selected.set([]));
     this.pinnedOnly.set(false);
   }
 

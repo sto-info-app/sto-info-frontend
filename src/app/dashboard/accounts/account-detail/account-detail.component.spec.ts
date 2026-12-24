@@ -626,13 +626,13 @@ describe('AccountDetailComponent', () => {
     beforeEach(() => {
       component.characters.set([charWithRank, charKlingon]);
       component.searchText.set('');
-      component.filterRank.set('');
-      component.filterSpecies.set('');
-      component.filterFaction.set('');
-      component.filterGeneralFaction.set('');
-      component.filterSex.set('');
-      component.filterClass.set('');
-      component.filterRecruitType.set('');
+      component.filterRank.set([]);
+      component.filterSpecies.set([]);
+      component.filterFaction.set([]);
+      component.filterGeneralFaction.set([]);
+      component.filterSex.set([]);
+      component.filterClass.set([]);
+      component.filterRecruitType.set([]);
     });
 
     it('should return all characters when no filters active', () => {
@@ -654,43 +654,66 @@ describe('AccountDetailComponent', () => {
     });
 
     it('should filter by rank', () => {
-      component.filterRank.set('60-65');
+      component.filterRank.set(['60-65']);
       expect(component.filteredCharacters()).toEqual([charWithRank]);
     });
 
     it('should filter by species', () => {
-      component.filterSpecies.set('Klingon');
+      component.filterSpecies.set(['Klingon']);
       expect(component.filteredCharacters()).toEqual([charKlingon]);
     });
 
     it('should filter by faction', () => {
-      component.filterFaction.set('Starfleet');
+      component.filterFaction.set(['Starfleet']);
       expect(component.filteredCharacters()).toEqual([charWithRank]);
     });
 
     it('should filter by general faction', () => {
-      component.filterGeneralFaction.set('Klingon Empire');
+      component.filterGeneralFaction.set(['Klingon Empire']);
       expect(component.filteredCharacters()).toEqual([charKlingon]);
     });
 
     it('should filter by sex', () => {
-      component.filterSex.set('Female');
+      component.filterSex.set(['Female']);
       expect(component.filteredCharacters()).toEqual([charKlingon]);
     });
 
     it('should filter by class', () => {
-      component.filterClass.set('Science');
+      component.filterClass.set(['Science']);
       expect(component.filteredCharacters()).toEqual([charKlingon]);
     });
 
     it('should filter by recruit type', () => {
-      component.filterRecruitType.set('Delta Recruit');
+      component.filterRecruitType.set(['Delta Recruit']);
+      expect(component.filteredCharacters()).toEqual([charKlingon]);
+    });
+
+    it('should widen the results with each choice in one filter', () => {
+      component.filterSpecies.set(['Human', 'Klingon']);
+      expect(component.filteredCharacters()).toEqual([
+        charWithRank,
+        charKlingon,
+      ]);
+    });
+
+    it('should narrow the results with each further filter', () => {
+      component.filterSpecies.set(['Human', 'Klingon']);
+      component.filterClass.set(['Science', 'Engineering']);
+      expect(component.filteredCharacters()).toEqual([charKlingon]);
+    });
+
+    it('should leave out a captain whose field is not recorded', () => {
+      component.characters.set([
+        { ...charWithRank, species: undefined },
+        charKlingon,
+      ]);
+      component.filterSpecies.set(['Human', 'Klingon']);
       expect(component.filteredCharacters()).toEqual([charKlingon]);
     });
 
     it('should combine multiple filters', () => {
-      component.filterSpecies.set('Human');
-      component.filterRank.set('50-59');
+      component.filterSpecies.set(['Human']);
+      component.filterRank.set(['50-59']);
       expect(component.filteredCharacters()).toEqual([]);
     });
   });
@@ -698,13 +721,13 @@ describe('AccountDetailComponent', () => {
   describe('activeFilterCount', () => {
     beforeEach(() => {
       component.searchText.set('');
-      component.filterRank.set('');
-      component.filterSpecies.set('');
-      component.filterFaction.set('');
-      component.filterGeneralFaction.set('');
-      component.filterSex.set('');
-      component.filterClass.set('');
-      component.filterRecruitType.set('');
+      component.filterRank.set([]);
+      component.filterSpecies.set([]);
+      component.filterFaction.set([]);
+      component.filterGeneralFaction.set([]);
+      component.filterSex.set([]);
+      component.filterClass.set([]);
+      component.filterRecruitType.set([]);
       component.pinnedOnly.set(false);
     });
 
@@ -712,50 +735,134 @@ describe('AccountDetailComponent', () => {
       expect(component.activeFilterCount()).toBe(0);
     });
 
+    it('should count a filter once, however many choices it has', () => {
+      component.filterSpecies.set(['Human', 'Klingon', 'Vulcan']);
+      expect(component.activeFilterCount()).toBe(1);
+    });
+
     it('should count each active filter', () => {
       component.searchText.set('x');
       expect(component.activeFilterCount()).toBe(1);
-      component.filterRank.set('x');
+      component.filterRank.set(['x']);
       expect(component.activeFilterCount()).toBe(2);
-      component.filterSpecies.set('x');
+      component.filterSpecies.set(['x']);
       expect(component.activeFilterCount()).toBe(3);
-      component.filterFaction.set('x');
+      component.filterFaction.set(['x']);
       expect(component.activeFilterCount()).toBe(4);
-      component.filterGeneralFaction.set('x');
+      component.filterGeneralFaction.set(['x']);
       expect(component.activeFilterCount()).toBe(5);
-      component.filterSex.set('x');
+      component.filterSex.set(['x']);
       expect(component.activeFilterCount()).toBe(6);
-      component.filterClass.set('x');
+      component.filterClass.set(['x']);
       expect(component.activeFilterCount()).toBe(7);
-      component.filterRecruitType.set('x');
+      component.filterRecruitType.set(['x']);
       expect(component.activeFilterCount()).toBe(8);
       component.pinnedOnly.set(true);
       expect(component.activeFilterCount()).toBe(9);
     });
   });
 
+  describe('the filter drop-downs', () => {
+    /** @returns The drop-downs' buttons, in order. */
+    const dropDowns = (): HTMLButtonElement[] => [
+      ...fixture.nativeElement.querySelectorAll(
+        'app-lcars-multi-select button',
+      ),
+    ];
+
+    /** @returns What each drop-down says is chosen. */
+    const summaries = (): (string | undefined)[] =>
+      dropDowns().map(button =>
+        button.querySelector('.multi-select__summary')?.textContent?.trim(),
+      );
+
+    const allShown = [
+      'All Levels',
+      'All Species',
+      'All Allegiances',
+      'All Factions',
+      'All Classes',
+      'All Sexes',
+      'All Recruit Types',
+    ];
+
+    beforeEach(() => {
+      mockCharacterService.getCharactersByAccount.mockReturnValue(
+        of([
+          mockCharacter,
+          {
+            ...mockCharacter,
+            id: 'char2',
+            class: { id: 'sci', name: 'Science' },
+          },
+        ]),
+      );
+      fixture.detectChanges();
+      routeParamsSubject.next({ handle: encodeStoHandle(mockAccount.handle) });
+      fixture.detectChanges();
+    });
+
+    it('should offer all seven, each showing everything to begin with', () => {
+      expect(
+        dropDowns().map(
+          button => button.querySelector('.select-label')?.textContent,
+        ),
+      ).toEqual([
+        'Level Range',
+        'Species',
+        'Allegiance',
+        'Faction',
+        'Class',
+        'Sex',
+        'Recruit Type',
+      ]);
+      expect(summaries()).toEqual(allShown);
+    });
+
+    it('should filter by what is ticked, until Clear Filters', () => {
+      dropDowns()[4].click();
+      fixture.detectChanges();
+      document
+        .querySelectorAll<HTMLInputElement>(
+          'fieldset.multi-select__panel input',
+        )[0]
+        .click();
+      fixture.detectChanges();
+
+      expect(component.filterClass()).toEqual(['Science']);
+      expect(component.filteredCharacters().map(c => c.id)).toEqual(['char2']);
+      expect(summaries()[4]).toBe('Science');
+
+      fixture.nativeElement.querySelector('.clear-filters-btn').click();
+      fixture.detectChanges();
+
+      expect(component.filteredCharacters()).toHaveLength(2);
+      expect(summaries()).toEqual(allShown);
+    });
+  });
+
   describe('clearFilters', () => {
-    it('should reset all filter signals to empty strings', () => {
+    it('should reset every filter', () => {
       component.searchText.set('something');
-      component.filterRank.set('Admiral');
-      component.filterSpecies.set('Human');
-      component.filterFaction.set('Starfleet');
-      component.filterGeneralFaction.set('Federation');
-      component.filterSex.set('Male');
-      component.filterClass.set('Tactical');
-      component.filterRecruitType.set('Normal');
+      component.filterRank.set(['Admiral']);
+      component.filterSpecies.set(['Human']);
+      component.filterFaction.set(['Starfleet']);
+      component.filterGeneralFaction.set(['Federation']);
+      component.filterSex.set(['Male']);
+      component.filterClass.set(['Tactical']);
+      component.filterRecruitType.set(['Normal']);
       component.pinnedOnly.set(true);
 
       component.clearFilters();
 
       expect(component.searchText()).toBe('');
-      expect(component.filterRank()).toBe('');
-      expect(component.filterSpecies()).toBe('');
-      expect(component.filterFaction()).toBe('');
-      expect(component.filterGeneralFaction()).toBe('');
-      expect(component.filterSex()).toBe('');
-      expect(component.filterClass()).toBe('');
-      expect(component.filterRecruitType()).toBe('');
+      expect(component.filterRank()).toEqual([]);
+      expect(component.filterSpecies()).toEqual([]);
+      expect(component.filterFaction()).toEqual([]);
+      expect(component.filterGeneralFaction()).toEqual([]);
+      expect(component.filterSex()).toEqual([]);
+      expect(component.filterClass()).toEqual([]);
+      expect(component.filterRecruitType()).toEqual([]);
       expect(component.pinnedOnly()).toBe(false);
     });
   });
