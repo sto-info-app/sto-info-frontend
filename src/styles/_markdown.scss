@@ -1,4 +1,6 @@
-// The two constructs this site adds to Markdown.
+@use 'lcars-mixins' as mixins;
+
+// The constructs this site adds to Markdown.
 // `{indent}` opening a paragraph and `{spacer}` alone in a block are rendered
 // by two separate renderers — `MarkdownPipe` on the client for News and Custom
 // Tracking, `StorytimeMarkdownService` on the server for Storytime — and both
@@ -20,4 +22,15 @@
 // and nothing at all to a screen reader.
 .sto-spacer {
   height: 2rem;
+}
+
+// The player `MarkdownPipe` adds for a YouTube link, in the frame every video
+// on the site has. News, Fleet news and events, the Captain's Log and Custom
+// Tracking text all show one.
+.md-video {
+  margin: 1rem 0;
+
+  iframe {
+    @include mixins.lcars-video-frame;
+  }
 }
