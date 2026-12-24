@@ -303,6 +303,10 @@ the same colour variants apply. A bare `<label>` as its direct child is drawn
 as the select label too, so leaving the class off no longer sits the label on
 the rounded edge in body type.
 
+A chooser that takes several values is
+[`<app-lcars-multi-select>`](#choosing-several-values), which looks the same
+closed. Both wear the `lcars-select-face` mixin, so change the face there.
+
 **Tick boxes, radio buttons and file inputs** stay native, for their keyboard
 and screen reader behaviour, and are drawn the LCARS way by `styles.scss`
 (FC-044): a sky tick or ring at a fixed 1.1rem, a perano focus ring, and a
@@ -578,6 +582,46 @@ ordering by endeavour nodes and no pinned-only filter, since neither endeavour
 progress nor an owner's pins are ever published. Its platform and launcher
 options are derived from the names present on the accounts on show, as it has no
 lookup table to draw on.
+
+### Choosing several values
+
+**`<app-lcars-multi-select>`** (1) — a chooser for more than one value. Closed,
+it is the size and shape of a `.lcars-select-container`; pressed, it drops a
+list of tick boxes over the page. It is used for the seven captain filters on
+the account page.
+
+| Input | Type | Notes |
+|---|---|---|
+| `label` | `string` (required) | What is being chosen. Names the button and the list. |
+| `allText` | `string` (required) | Shown with nothing ticked, such as "All Species". |
+| `options` | `(string \| { value, label })[]` (required) | In the order to list them. Pass plain strings where the value is already what the reader should see. |
+| `selected` | `string[]` | The values ticked. Two-way: `[(selected)]`, or `[selected]` with `(selectedChange)`. Kept in the order of `options`. |
+
+```html
+<app-lcars-multi-select
+  label="Species"
+  allText="All Species"
+  [options]="uniqueSpecies()"
+  [(selected)]="filterSpecies" />
+```
+
+- Closed, it shows the one choice by name, or how many ("3 selected") with
+  their names in the button's `title`.
+- Each tick takes effect at once. The component only holds the choice: in a
+  filter, match any of the ticked values, treat none as no filter, and count
+  the filter once however many are ticked.
+- It is a button with `aria-expanded` over a named group of native tick boxes,
+  not an ARIA listbox. Opening moves to the first box; the arrow keys, Home and
+  End move between boxes, Space ticks, Escape closes and returns to the button,
+  and tabbing away or pressing elsewhere closes it.
+- The list is a CDK overlay drawn as an inline popover, so a panel with
+  `overflow: hidden` cannot clip it, it opens upwards where there is no room
+  below, and the Tab order still runs from the button into the list. In Jest,
+  which has no popovers, look for it in `document` rather than the fixture.
+- A selected value missing from `options` still shows on the closed control,
+  and is dropped at the next tick.
+
+### Stat tiles
 
 **`<app-stat-info-card>`** (2) — a split stat tile: label and value on the left,
 a large watermark icon bleeding off the bottom-right, optional CTA link along
