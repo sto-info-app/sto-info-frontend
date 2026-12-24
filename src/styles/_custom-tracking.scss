@@ -540,6 +540,47 @@
   }
 }
 
+// Which characters something appears on. A fieldset will not shrink below its
+// contents unless told to, which on a phone pushes the page sideways.
+.custom-tracking-conditions,
+.custom-tracking-condition {
+  min-width: 0;
+
+  // Species runs to dozens, so the list scrolls inside the form rather than
+  // pushing Save off the end of it.
+  .custom-tracking-value-choices {
+    max-height: 14rem;
+    overflow-y: auto;
+  }
+}
+
+// On a phone the boxes keep only their top edge, which is enough to hold the
+// legend. Three sets of sides would leave the controls half the screen.
+@media (width <= 600px) {
+  .custom-tracking-form .custom-tracking-conditions,
+  .custom-tracking-form .custom-tracking-condition,
+  .custom-tracking-condition .custom-tracking-value-group {
+    padding-inline: 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .custom-tracking-conditions .lcars-btn {
+    max-width: 100%;
+    margin-inline: 0;
+  }
+}
+
+.custom-tracking-condition-problem {
+  margin: 0 0 0.75rem;
+  color: vars.$lcars-field-error-text;
+  font-size: 0.8rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .custom-tracking-form-toggle {
   margin-bottom: 0.75rem;
 }
