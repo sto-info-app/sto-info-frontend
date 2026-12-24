@@ -493,6 +493,22 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
           'A choice can be withdrawn rather than deleted. A withdrawn choice cannot be picked again but stays listed under “Withdrawn”, so answers that already chose it go on reading correctly.',
           'A tags field draws only from the list you write. Nothing typed while filling in a record is added to it.',
         ]),
+        guideSection(
+          'Showing something only on some characters',
+          [
+            'A section, tab or field built for characters can be limited to the characters it applies to. Open its editor and, under “Which characters this section appears on” — or “this tab” or “this field” — press “Add a condition”.',
+            'A condition checks one thing about the character:',
+          ],
+          [
+            'Level — at least, at most or between the levels you enter.',
+            'Class, allegiance, faction, species, sex or recruit type — tick as many as you like, and a character with any one of them matches.',
+          ],
+        ),
+        guideSection('More than one condition', [
+          'With two or more conditions, “Show this section when” decides whether all of them have to match or any one is enough.',
+          'Hiding a section hides every tab and field inside it, and hiding a tab hides every field inside it. A character with no level or no recruit type recorded does not match a condition that checks it.',
+          'Anything limited this way is marked “Some characters” in the builder, or says what it “Appears only on”. Nothing built for accounts can be limited.',
+        ]),
         guideSection('Order, and finding things again', [
           'Sections, tabs, fields and choices each have up and down controls, and the order you put them in is the order they appear everywhere else — in the editor, on your own pages, and publicly.',
           'The search box above the hierarchy matches section, tab and field names across the whole of the scope you are in, whether or not the branch holding the match has been opened.',
@@ -523,6 +539,10 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
           'A record is loaded whole — the fields that apply to it arrive with the answers already recorded — and it is saved whole. Filling in six fields and saving once is one save, not six.',
           'Anything still needed is named above the form, and the record cannot be saved while a required field is empty. Leaving the page with unsaved changes asks you first.',
           'A field left empty is not a problem unless it is required, and clearing an answer and saving removes it.',
+        ]),
+        guideSection('When a field is not there', [
+          'A section, tab or field with conditions is left out of the record of any character that does not match them. It is not asked for, even if it is required.',
+          'Anything already recorded in it is kept. Change the character so that it matches again — by levelling up, say — and the field comes back with its answer.',
         ]),
         guideSection('Finding a field', [
           'The editor has a search box of its own, matching section, tab and field names within the record you are filling in. On a large hierarchy it is usually quicker than opening tabs until you find the one you want.',
@@ -575,6 +595,9 @@ const CUSTOM_TRACKING_TOPIC: HelpTopic = {
             'The section, the tab and the field — each marked public in its own right.',
           ],
         ),
+        guideSection('Conditions apply publicly too', [
+          'A section, tab or field that does not appear on a captain because of its conditions does not appear on that captain’s public page either, however public it is.',
+        ]),
         guideSection('Which is why a public field can stay private', [
           'Marking a field public while the tab or section holding it is private changes nothing publicly, and the form says so as you do it. The field is ready to be published; the thing it sits in has not been.',
           'That is deliberate. It lets you prepare a whole section without publishing it, and it means turning one switch off hides everything beneath it at once.',
