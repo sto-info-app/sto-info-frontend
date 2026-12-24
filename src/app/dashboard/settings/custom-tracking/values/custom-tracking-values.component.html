@@ -108,7 +108,11 @@
 
     @if (record.sections.length === 0) {
       <p class="custom-tracking-empty">
-        You have not defined anything to record against {{ scopeNoun }} yet.
+        @if (scope === 'CHARACTER') {
+          There is nothing to record against this character yet.
+        } @else {
+          You have not defined anything to record against {{ scopeNoun }} yet.
+        }
         @if (fixedTarget) {
           Build it in
           <a [routerLink]="customTrackingLink">Custom Tracking</a> and it will
