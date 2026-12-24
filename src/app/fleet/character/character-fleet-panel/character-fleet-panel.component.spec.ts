@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppDatePipe } from 'src/app/shared/pipes/app-date.pipe';
 import { provideRouter } from '@angular/router';
 
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { CharacterFleetService } from 'src/app/fleet/character-fleet.service';
 import { FleetDirectoryService } from 'src/app/fleet/fleet-directory.service';
@@ -47,6 +47,8 @@ function summary(
     platformSegment: 'windows',
     communityName: 'United Federation Alliance',
     communitySlug: 'united-federation-alliance',
+    emblemImageAlt: null,
+    emblemImageUrls: null,
     ...overrides,
   };
 }
@@ -164,7 +166,7 @@ describe('CharacterFleetPanelComponent', () => {
   const render = (): void => {
     fixture = TestBed.createComponent(CharacterFleetPanelComponent);
     component = fixture.componentInstance;
-    component.characterId = 'character-1';
+    fixture.componentRef.setInput('characterId', 'character-1');
     fixture.detectChanges();
   };
 
@@ -224,6 +226,67 @@ describe('CharacterFleetPanelComponent', () => {
           .querySelector('.character-fleet__privacy a')
           ?.getAttribute('href'),
       ).toBe('/contact');
+    });
+  });
+
+  // sc-1564: each card draws the emblem its Fleet has, or the usual
+  // placeholder.
+  describe("the Fleet's emblem", () => {
+    /**
+     * Renders a current, a past and a proposed Fleet.
+     *
+     * @param emblemFor - The emblem fields of each, by its name.
+     * @returns The picture drawn on each card, in page order.
+     */
+    const pictures = (
+      emblemFor: (name: string) => Partial<CharacterFleetMembership['fleet']>,
+    ): HTMLImageElement[] => {
+      const named = (id: string) => summary({ id, ...emblemFor(id) });
+
+      service.history.mockReturnValue(
+        of([
+          membership({ id: 'now', fleet: named('current') }),
+          membership({
+            id: 'then',
+            fleet: named('past'),
+            validTo: '2026-06-01T00:00:00.000Z',
+          }),
+        ]),
+      );
+      service.proposals.mockReturnValue(
+        of([proposal({ fleet: named('proposed') })]),
+      );
+      render();
+
+      return Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll(
+          'img.fleet-scope-card__emblem',
+        ),
+      );
+    };
+
+    it('is drawn on the proposed, current and past cards', () => {
+      const drawn = pictures(name => ({
+        emblemImageAlt: `${name} badge`,
+        emblemImageUrls: { square100: `https://signed.test/${name}?sig=1` },
+      }));
+
+      expect(drawn.map(each => [each.src, each.alt])).toEqual([
+        ['https://signed.test/proposed?sig=1', 'proposed badge'],
+        ['https://signed.test/current?sig=1', 'current badge'],
+        ['https://signed.test/past?sig=1', 'past badge'],
+      ]);
+    });
+
+    it('gives way to the placeholder where none was sent', () => {
+      const drawn = pictures(() => ({}));
+
+      expect(drawn).toHaveLength(3);
+      expect(
+        drawn.every(each =>
+          each.classList.contains('fleet-scope-card__emblem--unavailable'),
+        ),
+      ).toBe(true);
     });
   });
 
@@ -843,6 +906,137 @@ describe('CharacterFleetPanelComponent', () => {
 
       expect(component['instant']('not an instant')).toBe('not an instant');
     });
+  });
+
+  /**
+   * The page keeps the panel when it goes straight from one Character to
+   * another, as the switcher does.
+   */
+  describe('when the page moves to another Character', () => {
+    /** Shows the panel a second Character. */
+    const moveOn = (): void => {
+      fixture.componentRef.setInput('characterId', 'character-2');
+      fixture.detectChanges();
+    };
+
+    /**
+     * A history naming one Fleet.
+     *
+     * @param exactGameName - The Fleet's name.
+     * @returns The history.
+     */
+    const inFleet = (exactGameName: string): CharacterFleetMembership[] => [
+      membership({ fleet: summary({ exactGameName }) }),
+    ];
+
+    it('reads and draws the new one', () => {
+      service.history.mockImplementation((id: string) =>
+        of(id === 'character-1' ? inFleet('First Fleet') : []),
+      );
+      service.proposals.mockImplementation((id: string) =>
+        of(id === 'character-1' ? [proposal()] : []),
+      );
+      render();
+      expect(text()).toContain('First Fleet');
+      expect(text()).toContain('Sol Defence Force');
+
+      moveOn();
+
+      expect(service.history).toHaveBeenLastCalledWith('character-2');
+      expect(service.proposals).toHaveBeenLastCalledWith('character-2');
+      expect(text()).not.toContain('First Fleet');
+      expect(text()).not.toContain('Sol Defence Force');
+      expect(text()).toContain('No Fleet is recorded for this Captain');
+    });
+
+    it('shows nothing of the last one where the new one cannot be read', () => {
+      service.history.mockReturnValueOnce(of(inFleet('First Fleet')));
+      render();
+      service.history.mockReturnValue(throwError(() => new Error('nope')));
+
+      moveOn();
+
+      expect(text()).toContain('could not be read');
+      expect(text()).not.toContain('First Fleet');
+    });
+
+    it('ignores a late answer about the last one', () => {
+      const slow = new Subject<CharacterFleetMembership[]>();
+
+      service.history.mockReturnValueOnce(slow);
+      render();
+      service.history.mockReturnValue(of(inFleet('Second Fleet')));
+      moveOn();
+
+      slow.next(inFleet('First Fleet'));
+      fixture.detectChanges();
+
+      expect(text()).toContain('Second Fleet');
+      expect(text()).not.toContain('First Fleet');
+    });
+
+    it('drops what was half-typed, half-chosen and went wrong', () => {
+      service.leave.mockReturnValue(throwError(() => new Error('nope')));
+      render();
+      component['leave']();
+      component['chooseVisibility'](proposal(), FleetAudience.PUBLIC);
+      component['toggleRecording']();
+      component['pick'](card());
+      component['form'].controls.validFrom.setValue('2026-03-04');
+
+      moveOn();
+
+      expect(text()).not.toContain('could not be recorded');
+      expect(text()).not.toContain('Find the Fleet');
+      expect(component['pickedFleet']()).toBeNull();
+      expect(component['form'].controls.validFrom.value).toBe('');
+      expect(component['chosenVisibility'](proposal())).toBe(
+        FleetAudience.PRIVATE,
+      );
+    });
+
+    it('ignores a Fleet search the last one was waiting on', () => {
+      const slow = new Subject<FleetDirectoryPage<StoFleetCard>>();
+
+      directory.listFleets.mockReturnValue(slow);
+      render();
+      component['form'].controls.search.setValue('starfleet');
+      component['search']();
+
+      moveOn();
+      slow.next(page([card()]));
+
+      expect(component['pickerResults']()).toEqual([]);
+      expect(component['pickerSearched']()).toBe(false);
+    });
+
+    it.each([
+      ['succeeds', (work: Subject<unknown>) => work.next(membership())],
+      ['fails', (work: Subject<unknown>) => work.error(new Error('nope'))],
+    ])(
+      'lets a write about the last one finish, and says nothing when it %s',
+      (_name, answer) => {
+        const work = new Subject<unknown>();
+
+        service.leave.mockReturnValue(work);
+        render();
+        component['leave']();
+        moveOn();
+
+        // Still being waited for, so the request itself was not cancelled.
+        expect(work.observed).toBe(true);
+        expect(component['busy']()).toBe(false);
+
+        component['toggleRecording']();
+        service.history.mockClear();
+        answer(work);
+        fixture.detectChanges();
+
+        expect(service.history).not.toHaveBeenCalled();
+        expect(component['errorMessage']()).toBeNull();
+        expect(text()).toContain('Find the Fleet');
+      },
+    );
   });
 
   describe('reading back', () => {

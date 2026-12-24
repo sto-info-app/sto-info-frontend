@@ -19,7 +19,7 @@ import {
 import { FLEET_LINKS } from 'src/app/fleet/fleet-links';
 import { rosterUnavailableOn } from 'src/app/fleet/imports/roster-import.constants';
 import {
-  CharacterFleetSummary,
+  CharacterFleetCard,
   FleetCommunityCard,
   FleetDirectoryCard,
   FleetRecruitmentState,
@@ -85,7 +85,9 @@ const LIFECYCLE_PILLS: Readonly<
  * @param card - The card as the server sent it.
  * @returns The emblem to draw, or null when the scope has none.
  */
-function emblemOf(card: FleetDirectoryCard): FleetScopeCardEmblem | null {
+function emblemOf(
+  card: Pick<FleetDirectoryCard, 'emblemImageAlt' | 'emblemImageUrls'>,
+): FleetScopeCardEmblem | null {
   return pictureEmblemOf(card, FLEET_EMBLEM_SIZES.CARD);
 }
 
@@ -366,14 +368,14 @@ export function buildArmadaCardVm(card: StoArmadaCard): FleetScopeCardVm {
  * @returns What the card component should draw.
  */
 export function buildCharacterFleetCardVm(
-  fleet: CharacterFleetSummary,
+  fleet: CharacterFleetCard,
   details: readonly FleetScopeCardDetail[],
   meta: string[] = [],
 ): FleetScopeCardVm {
   return {
     id: fleet.id,
     scope: FLEET_SCOPE_FLEET,
-    emblem: null,
+    emblem: emblemOf(fleet),
     name: fleet.exactGameName,
     communityName: fleet.communityName,
     communityLink: communityLinkOf(fleet.communitySlug),

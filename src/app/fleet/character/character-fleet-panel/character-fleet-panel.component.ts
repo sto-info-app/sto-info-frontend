@@ -3,7 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   Input,
-  OnInit,
+  OnChanges,
   computed,
   inject,
   signal,
@@ -11,7 +11,7 @@ import {
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, Subscription, catchError, map, of, switchMap } from 'rxjs';
 
 import { HelpLinkComponent } from 'src/app/shared/components/help-link/help-link.component';
 import { LcarsPanelComponent } from 'src/app/shared/components/lcars-panel/lcars-panel.component';
@@ -116,7 +116,7 @@ export const PROPOSALS_MIXED_NOTE =
   ],
   providers: [AppDatePipe],
 })
-export class CharacterFleetPanelComponent implements OnInit {
+export class CharacterFleetPanelComponent implements OnChanges {
   /** The Character this panel is about. */
   @Input({ required: true }) characterId!: string;
 
@@ -284,6 +284,12 @@ export class CharacterFleetPanelComponent implements OnInit {
     {},
   );
 
+  /** The read in flight, which a later one replaces. */
+  private _read?: Subscription;
+
+  /** The Fleet search in flight, dropped when its form is cleared. */
+  private _search?: Subscription;
+
   /** The search box, and what the picked Fleet is recorded as. */
   protected form = this._formBuilder.nonNullable.group({
     search: [''],
@@ -292,38 +298,56 @@ export class CharacterFleetPanelComponent implements OnInit {
   });
 
   /**
-   * Reads the history and the proposals.
+   * Starts afresh for the Character given, the first and any after it.
+   *
+   * The page keeps this panel when it goes straight from one Character to
+   * another, so everything held about the last one is dropped here: what was
+   * read, what went wrong, and anything half-typed or half-chosen, which
+   * would otherwise be recorded against the wrong Character.
    */
-  ngOnInit(): void {
+  ngOnChanges(): void {
+    this.memberships.set([]);
+    this.proposals.set([]);
+    this.errorMessage.set(null);
+    this.busy.set(false);
+    this._proposalVisibility.set({});
+    this.setRecording(false);
     this.reload();
   }
 
   /**
-   * Reads both lists again, after a write or on first load.
+   * Reads both lists again, after a write or for a new Character.
+   *
+   * A read still in flight is dropped, so a slow answer about the last
+   * Character is never drawn as this one's.
    */
   protected reload(): void {
+    const characterId = this.characterId;
+
     this.loading.set(true);
-    this._service
-      .history(this.characterId)
-      .pipe(catchError(() => of(null)))
-      .subscribe(memberships => {
-        if (memberships === null) {
+    this._read?.unsubscribe();
+    this._read = this._service
+      .history(characterId)
+      .pipe(
+        switchMap(memberships =>
+          this._service.proposals(characterId).pipe(
+            catchError(() => of([] as CharacterFleetProposal[])),
+            map(proposals => ({ memberships, proposals })),
+          ),
+        ),
+        catchError(() => of(null)),
+      )
+      .subscribe(read => {
+        if (read === null) {
           this.errorMessage.set(
             'The Fleet record for this Character could not be read.',
           );
-          this.loading.set(false);
-
-          return;
+        } else {
+          this.memberships.set(read.memberships);
+          this.proposals.set(read.proposals);
         }
 
-        this.memberships.set(memberships);
-        this._service
-          .proposals(this.characterId)
-          .pipe(catchError(() => of([] as CharacterFleetProposal[])))
-          .subscribe(proposals => {
-            this.proposals.set(proposals);
-            this.loading.set(false);
-          });
+        this.loading.set(false);
       });
   }
 
@@ -331,7 +355,17 @@ export class CharacterFleetPanelComponent implements OnInit {
    * Opens or closes the form, clearing whatever was half-typed in it.
    */
   protected toggleRecording(): void {
-    this.recording.update(open => !open);
+    this.setRecording(!this.recording());
+  }
+
+  /**
+   * Opens or closes the form, empty either way.
+   *
+   * @param open - Whether it should be open.
+   */
+  private setRecording(open: boolean): void {
+    this._search?.unsubscribe();
+    this.recording.set(open);
     this.pickedFleet.set(null);
     this.pickerResults.set([]);
     this.pickerSearched.set(false);
@@ -357,7 +391,8 @@ export class CharacterFleetPanelComponent implements OnInit {
       return;
     }
 
-    this._directory
+    this._search?.unsubscribe();
+    this._search = this._directory
       .listFleets({ search: term, pageSize: PICKER_RESULTS })
       .pipe(catchError(() => of(null)))
       .subscribe(page => {
@@ -569,6 +604,9 @@ export class CharacterFleetPanelComponent implements OnInit {
    * one, an acceptance opens one and answers a proposal, and a panel that
    * guessed at those would eventually guess wrong.
    *
+   * A write is never cancelled, but one answered after the page has moved to
+   * another Character says nothing here: this panel is no longer about it.
+   *
    * @param work - The request.
    * @param failure - What to say if it does not succeed.
    * @param onSuccess - Anything else to do afterwards.
@@ -578,6 +616,8 @@ export class CharacterFleetPanelComponent implements OnInit {
     failure: string,
     onSuccess?: () => void,
   ): void {
+    const characterId = this.characterId;
+
     this.busy.set(true);
     this.errorMessage.set(null);
     // Success is the request completing, not what it carried back: a
@@ -588,6 +628,10 @@ export class CharacterFleetPanelComponent implements OnInit {
         catchError(() => of(false)),
       )
       .subscribe(succeeded => {
+        if (characterId !== this.characterId) {
+          return;
+        }
+
         this.busy.set(false);
 
         if (!succeeded) {
