@@ -1,10 +1,55 @@
+@use 'lcars-variables' as vars;
+
+// The space around the message is the host's own margin, so it collapses into
+// the margins of whatever stands above and below rather than adding to them.
+:host {
+  display: block;
+  margin: 1.5rem 0;
+}
+
 .lcars-info-message-container {
-  align-items: center;
-  width: 100%;
-  margin: 0 auto;
+  padding: 1rem;
+  border: 2px solid vars.$lcars-c48;
+  border-radius: 20px;
+
+  @media (width <= 600px) {
+    padding: 0.75rem;
+  }
+
+  // The frame's padding spaces the bars from its edges, so they give up the
+  // outer margins they carry when they stand alone on a page.
+  .lcars-text-bar {
+    margin-top: 0;
+
+    // The gaps beside the end caps, as tall as a title of two lines makes the
+    // bar rather than the one line the theme draws them for.
+    &::before,
+    &::after {
+      height: 100%;
+    }
+
+    // A wrapping bar keeps its desktop size on a phone, so a title of one line
+    // is brought down to the 24px bar the theme draws there.
+    @media (width <= 600px) {
+      min-height: 24px;
+
+      span {
+        min-height: 30px;
+        margin: -6px 0 -2px;
+      }
+    }
+  }
+
+  .lcars-bar {
+    margin: 1.5rem 0 0;
+  }
 
   .lcars-info-message {
     padding: 0 40px;
     text-align: left;
+
+    @media (width <= 600px) {
+      padding: 0 0.5rem;
+    }
   }
 }
