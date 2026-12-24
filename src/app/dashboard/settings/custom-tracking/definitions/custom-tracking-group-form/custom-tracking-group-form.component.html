@@ -68,6 +68,16 @@
         </output>
       }
 
+      @if (allowsConditions) {
+        <app-custom-tracking-condition-editor
+          [form]="groupForm.controls.conditions"
+          [kind]="kind"
+          [limits]="limits"
+          [values]="conditionValues"
+          [valuesFailed]="conditionValuesFailed">
+        </app-custom-tracking-condition-editor>
+      }
+
       @if (errorMessage) {
         <app-lcars-error-message [message]="errorMessage"></app-lcars-error-message>
       }

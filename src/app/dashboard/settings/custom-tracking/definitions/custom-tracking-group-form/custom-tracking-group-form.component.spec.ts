@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
+  CustomTrackingConditionAttribute,
+  CustomTrackingConditionMatch,
   CustomTrackingLimits,
   CustomTrackingSection,
   CustomTrackingTargetScope,
@@ -13,6 +15,8 @@ describe('CustomTrackingGroupFormComponent', () => {
   const limits = {
     MAX_LABEL_LENGTH: 100,
     MAX_DESCRIPTION_LENGTH: 500,
+    MAX_CONDITIONS_PER_ITEM: 10,
+    MAX_CONDITION_LEVEL: 65,
   } as CustomTrackingLimits;
 
   const section: CustomTrackingSection = {
@@ -57,7 +61,7 @@ describe('CustomTrackingGroupFormComponent', () => {
     build();
 
     expect(component.isNew).toBe(true);
-    expect(component.groupForm.getRawValue()).toEqual({
+    expect(component.groupForm.getRawValue()).toMatchObject({
       name: '',
       description: '',
       publiclyVisible: false,
@@ -69,7 +73,7 @@ describe('CustomTrackingGroupFormComponent', () => {
     build({ group: section });
 
     expect(component.isNew).toBe(false);
-    expect(component.groupForm.getRawValue()).toEqual({
+    expect(component.groupForm.getRawValue()).toMatchObject({
       name: 'Ship collection',
       description: 'Everything I fly.',
       publiclyVisible: true,
@@ -124,7 +128,7 @@ describe('CustomTrackingGroupFormComponent', () => {
   it('sends an empty description as nothing at all', () => {
     build();
 
-    component.groupForm.setValue({
+    component.groupForm.patchValue({
       name: '  Ship collection  ',
       description: '   ',
       publiclyVisible: false,
@@ -143,7 +147,7 @@ describe('CustomTrackingGroupFormComponent', () => {
   it('sends what was entered', () => {
     build();
 
-    component.groupForm.setValue({
+    component.groupForm.patchValue({
       name: 'Ship collection',
       description: 'Everything I fly.',
       publiclyVisible: true,
@@ -215,5 +219,72 @@ describe('CustomTrackingGroupFormComponent', () => {
     cancel.click();
 
     expect(cancelled).toBe(1);
+  });
+
+  describe('which characters it appears on', () => {
+    const conditions = {
+      match: CustomTrackingConditionMatch.ALL,
+      conditions: [
+        {
+          attribute: CustomTrackingConditionAttribute.LEVEL,
+          minimum: 50,
+          maximum: null,
+        },
+      ],
+    };
+
+    const editor = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector(
+        'app-custom-tracking-condition-editor',
+      );
+
+    it('is not asked, or sent, for what is tracked for accounts', () => {
+      build({
+        group: section,
+      });
+
+      component.submit();
+
+      expect(editor()).toBeNull();
+      expect(saved[0]).not.toHaveProperty('conditions');
+    });
+
+    it('sends the conditions it was opened with', () => {
+      build({
+        allowsConditions: true,
+        group: { ...section, conditions },
+      });
+
+      component.submit();
+
+      expect(editor()).not.toBeNull();
+      expect(saved[0].conditions).toEqual(conditions);
+    });
+
+    it('sends null once the last condition is removed', () => {
+      build({
+        allowsConditions: true,
+        group: { ...section, conditions },
+      });
+
+      component.groupForm.controls.conditions.controls.conditions.clear();
+      component.submit();
+
+      expect(saved[0].conditions).toBeNull();
+    });
+
+    it('cannot be saved while a condition is unfinished', () => {
+      build({
+        allowsConditions: true,
+        group: { ...section, conditions },
+      });
+
+      component.groupForm.controls.conditions.controls.conditions
+        .at(0)
+        .controls.minimum.setValue(null);
+      component.submit();
+
+      expect(saved).toEqual([]);
+    });
   });
 });

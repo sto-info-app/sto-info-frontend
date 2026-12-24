@@ -46,6 +46,9 @@ describe('custom tracking field settings', () => {
     MAX_TAG_LENGTH: 100,
     MAX_IMAGE_ALT_LENGTH: 300,
     MAX_PLACEHOLDER_LENGTH: 100,
+    MAX_CONDITIONS_PER_ITEM: 10,
+    MAX_VALUES_PER_CONDITION: 100,
+    MAX_CONDITION_LEVEL: 65,
   };
 
   const fieldBounds: CustomTrackingFieldBounds = {

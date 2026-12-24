@@ -221,6 +221,14 @@
   border-radius: 8px;
   min-width: 80%;
   box-shadow: 2px 2px 3px vars.$lcars-galaxy;
+
+  // A drop-down's list draws its own edge and keeps its control's width, so it
+  // wants none of the frame a dialog has.
+  &.lcars-drop-down-pane {
+    border: 0;
+    min-width: 0;
+    box-shadow: none;
+  }
 }
 
 // Fonts

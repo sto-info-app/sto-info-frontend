@@ -3,6 +3,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { Observable, of, throwError } from 'rxjs';
 
 import {
+  CustomTrackingConditionAttribute,
+  CustomTrackingConditionMatch,
   CustomTrackingConfiguration,
   CustomTrackingDefaultSource,
   CustomTrackingDeletionImpact,
@@ -13,8 +15,12 @@ import {
   CustomTrackingSectionTree,
   CustomTrackingTargetScope,
 } from 'src/app/models/custom-tracking.models';
-import { aConfiguration } from 'src/app/shared/custom-tracking/custom-tracking.testing';
+import {
+  aConfiguration,
+  someConditionValues,
+} from 'src/app/shared/custom-tracking/custom-tracking.testing';
 
+import { CustomTrackingConditionValuesService } from '../custom-tracking-condition-values.service';
 import { CustomTrackingService } from '../custom-tracking.service';
 import { CustomTrackingDefinitionsComponent } from './custom-tracking-definitions.component';
 
@@ -62,6 +68,9 @@ describe('CustomTrackingDefinitionsComponent', () => {
       MAX_TAG_LENGTH: 100,
       MAX_IMAGE_ALT_LENGTH: 300,
       MAX_PLACEHOLDER_LENGTH: 100,
+      MAX_CONDITIONS_PER_ITEM: 10,
+      MAX_VALUES_PER_CONDITION: 100,
+      MAX_CONDITION_LEVEL: 65,
     },
     fieldBounds: {
       RATING_MAXIMA: [3, 5, 10],
@@ -149,6 +158,7 @@ describe('CustomTrackingDefinitionsComponent', () => {
   let component: CustomTrackingDefinitionsComponent;
   let service: Record<string, jest.Mock>;
   let dialogOpen: jest.Mock;
+  let getValues: jest.Mock;
   let confirmed: boolean;
 
   const text = (): string => fixture.nativeElement.textContent as string;
@@ -202,12 +212,17 @@ describe('CustomTrackingDefinitionsComponent', () => {
     };
 
     dialogOpen = jest.fn(() => ({ afterClosed: () => of(confirmed) }));
+    getValues = jest.fn(() => of(someConditionValues()));
 
     await TestBed.configureTestingModule({
       imports: [CustomTrackingDefinitionsComponent],
       providers: [
         { provide: CustomTrackingService, useValue: service },
         { provide: MatDialog, useValue: { open: dialogOpen } },
+        {
+          provide: CustomTrackingConditionValuesService,
+          useValue: { getValues },
+        },
       ],
     }).compileComponents();
   });
@@ -260,6 +275,75 @@ describe('CustomTrackingDefinitionsComponent', () => {
       component.chooseScope(CustomTrackingTargetScope.ACCOUNT);
 
       expect(service['getDefinitions']).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('which characters something appears on', () => {
+    const scopeButton = (label: string): HTMLButtonElement =>
+      [...fixture.nativeElement.querySelectorAll('button')].find(
+        (button: HTMLButtonElement) => button.textContent?.trim() === label,
+      );
+
+    const chooseCharacters = (): void => {
+      scopeButton('Characters').click();
+      fixture.detectChanges();
+    };
+
+    const conditions = {
+      match: CustomTrackingConditionMatch.ALL,
+      conditions: [
+        {
+          attribute: CustomTrackingConditionAttribute.CLASS,
+          valueIds: ['tactical'],
+        },
+      ],
+    };
+
+    it('asks for nothing while building for accounts', () => {
+      build();
+
+      expect(getValues).not.toHaveBeenCalled();
+      expect(component.allowsConditions).toBe(false);
+      expect(text()).not.toContain('Appears only on');
+    });
+
+    it('reads what a condition can list once', () => {
+      build();
+      chooseCharacters();
+
+      expect(component.allowsConditions).toBe(true);
+      expect(component.conditionValues).toEqual(someConditionValues());
+
+      scopeButton('Accounts').click();
+      chooseCharacters();
+
+      expect(getValues).toHaveBeenCalledTimes(1);
+    });
+
+    // The hierarchy is still worth having without the lists.
+    it('keeps the builder working where the lists will not load', () => {
+      getValues.mockReturnValue(throwError(() => new Error('offline')));
+      build();
+      chooseCharacters();
+
+      expect(component.conditionValuesFailed).toBe(true);
+      expect(component.sections).toHaveLength(2);
+    });
+
+    it('says so on a section, a tab and a field', () => {
+      const [section] = tree();
+      const [tab] = section.tabs;
+
+      tab.fields = [{ ...tab.fields[0], conditions }];
+      tab.conditions = conditions;
+      section.conditions = conditions;
+      service['getDefinitions'].mockReturnValue(of([section]));
+      build();
+      chooseCharacters();
+
+      expect(
+        text().match(/Appears only on\s*characters with class Tactical/g),
+      ).toHaveLength(3);
     });
   });
 

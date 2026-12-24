@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
+  CustomTrackingConditionAttribute,
+  CustomTrackingConditionMatch,
   CustomTrackingConfiguration,
   CustomTrackingDefaultSource,
   CustomTrackingEmptyMode,
@@ -82,6 +84,9 @@ describe('CustomTrackingFieldFormComponent', () => {
       MAX_TAG_LENGTH: 100,
       MAX_IMAGE_ALT_LENGTH: 300,
       MAX_PLACEHOLDER_LENGTH: 100,
+      MAX_CONDITIONS_PER_ITEM: 10,
+      MAX_VALUES_PER_CONDITION: 100,
+      MAX_CONDITION_LEVEL: 65,
     },
     fieldBounds: {
       RATING_MAXIMA: [3, 5, 10],
@@ -655,6 +660,71 @@ describe('CustomTrackingFieldFormComponent', () => {
       buttons[buttons.length - 1].click();
 
       expect(cancelled).toBe(1);
+    });
+  });
+
+  describe('which characters it appears on', () => {
+    const conditions = {
+      match: CustomTrackingConditionMatch.ALL,
+      conditions: [
+        {
+          attribute: CustomTrackingConditionAttribute.LEVEL,
+          minimum: 50,
+          maximum: null,
+        },
+      ],
+    };
+
+    const editor = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector(
+        'app-custom-tracking-condition-editor',
+      );
+
+    it('is not asked, or sent, for what is tracked for accounts', () => {
+      build({ field });
+
+      component.submit();
+
+      expect(editor()).toBeNull();
+      expect(saved[0]).not.toHaveProperty('conditions');
+    });
+
+    it('sends the conditions it was opened with', () => {
+      build({
+        allowsConditions: true,
+        field: { ...field, conditions },
+      });
+
+      component.submit();
+
+      expect(editor()).not.toBeNull();
+      expect(saved[0].conditions).toEqual(conditions);
+    });
+
+    it('sends null once the last condition is removed', () => {
+      build({
+        allowsConditions: true,
+        field: { ...field, conditions },
+      });
+
+      component.fieldForm.controls.conditions.controls.conditions.clear();
+      component.submit();
+
+      expect(saved[0].conditions).toBeNull();
+    });
+
+    it('cannot be saved while a condition is unfinished', () => {
+      build({
+        allowsConditions: true,
+        field: { ...field, conditions },
+      });
+
+      component.fieldForm.controls.conditions.controls.conditions
+        .at(0)
+        .controls.minimum.setValue(null);
+      component.submit();
+
+      expect(saved).toEqual([]);
     });
   });
 });

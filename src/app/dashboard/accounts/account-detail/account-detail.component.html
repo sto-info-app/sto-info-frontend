@@ -163,131 +163,14 @@
             [ngModel]="searchText()"
             (ngModelChange)="searchText.set($event)" />
 
-          <div class="lcars-select-container">
-            <label
-              class="select-label"
-              for="rank-select"
-              >Level Range</label
-            >
-            <select
-              id="rank-select"
-              title="Level Range"
-              [ngModel]="filterRank()"
-              (ngModelChange)="filterRank.set($event)">
-              <option value="">All Levels</option>
-              @for (rank of uniqueRanks(); track rank) {
-                <option [value]="rank">{{ rank }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="lcars-select-container">
-            <label
-              class="select-label"
-              for="species-select"
-              >Species</label
-            >
-            <select
-              id="species-select"
-              title="Species"
-              [ngModel]="filterSpecies()"
-              (ngModelChange)="filterSpecies.set($event)">
-              <option value="">All Species</option>
-              @for (species of uniqueSpecies(); track species) {
-                <option [value]="species">{{ species }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="lcars-select-container">
-            <label
-              class="select-label"
-              for="allegiance-select"
-              >Allegiance</label
-            >
-            <select
-              id="allegiance-select"
-              title="Allegiance"
-              [ngModel]="filterGeneralFaction()"
-              (ngModelChange)="filterGeneralFaction.set($event)">
-              <option value="">All Allegiances</option>
-              @for (gf of uniqueGeneralFactions(); track gf) {
-                <option [value]="gf">{{ gf }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="lcars-select-container">
-            <label
-              class="select-label"
-              for="faction-select"
-              >Faction</label
-            >
-            <select
-              id="faction-select"
-              title="Faction"
-              [ngModel]="filterFaction()"
-              (ngModelChange)="filterFaction.set($event)">
-              <option value="">All Factions</option>
-              @for (faction of uniqueFactions(); track faction) {
-                <option [value]="faction">{{ faction }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="lcars-select-container">
-            <label
-              class="select-label"
-              for="class-select"
-              >Class</label
-            >
-            <select
-              id="class-select"
-              title="Class"
-              [ngModel]="filterClass()"
-              (ngModelChange)="filterClass.set($event)">
-              <option value="">All Classes</option>
-              @for (cls of uniqueClasses(); track cls) {
-                <option [value]="cls">{{ cls }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="lcars-select-container">
-            <label
-              class="select-label"
-              for="sex-select"
-              >Sex</label
-            >
-            <select
-              id="sex-select"
-              title="Sex"
-              [ngModel]="filterSex()"
-              (ngModelChange)="filterSex.set($event)">
-              <option value="">All Sexes</option>
-              @for (sex of uniqueSexes(); track sex) {
-                <option [value]="sex">{{ sex }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="lcars-select-container">
-            <label
-              class="select-label"
-              for="recruit-select"
-              >Recruit Type</label
-            >
-            <select
-              id="recruit-select"
-              title="Recruit Type"
-              [ngModel]="filterRecruitType()"
-              (ngModelChange)="filterRecruitType.set($event)">
-              <option value="">All Recruit Types</option>
-              @for (rt of uniqueRecruitTypes(); track rt) {
-                <option [value]="rt">{{ rt }}</option>
-              }
-            </select>
-          </div>
+          @for (filter of choiceFilters; track filter.label) {
+            <app-lcars-multi-select
+              [label]="filter.label"
+              [allText]="filter.allText"
+              [options]="filter.options()"
+              [selected]="filter.selected()"
+              (selectedChange)="filter.selected.set($event)" />
+          }
 
           @if (pinnedCount() > 0) {
             <button

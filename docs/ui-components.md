@@ -303,6 +303,10 @@ the same colour variants apply. A bare `<label>` as its direct child is drawn
 as the select label too, so leaving the class off no longer sits the label on
 the rounded edge in body type.
 
+A chooser that takes several values is
+[`<app-lcars-multi-select>`](#choosing-several-values), which looks the same
+closed. Both wear the `lcars-select-face` mixin, so change the face there.
+
 **Tick boxes, radio buttons and file inputs** stay native, for their keyboard
 and screen reader behaviour, and are drawn the LCARS way by `styles.scss`
 (FC-044): a sky tick or ring at a fixed 1.1rem, a perano focus ring, and a
@@ -407,6 +411,14 @@ category accents.
 `mixins.lcars-value`, `mixins.lcars-info-grid($cols)` and `mixins.lcars-badge`
 cover the smaller pieces.
 
+**Videos** share one frame: 16:9, a 3px `$lcars-sunflower` border and 10px
+corners, wherever they appear. A player takes `mixins.lcars-video-frame` and
+the button holding a still takes `mixins.lcars-video-poster`, which adds the
+play button's hover and focus (the border thickens; there is never a second
+one in another colour). Both are the same size, border included, so
+pressing play never moves the page. A YouTube link in Markdown gets the frame
+from `.md-video` in `_markdown.scss`. Don't give a video a border of its own.
+
 ### Lists and page layout
 
 | Class / mixin | What it is |
@@ -475,7 +487,7 @@ writing, as a guide to how load-bearing each one is.
 | `<app-lcars-error-message>` (73) | `title` (`'Red Alert'`), `message`, `blinkMessage` | Bar + body + closing bar. Title in `go-mars`. The default error surface everywhere. |
 | `<app-lcars-success-message>` (11) | `title`, `message`, `blinkMessage` | Title in `go-c60` (green). |
 | `<app-lcars-warning-message>` (5) | `title` (`'Yellow Alert'`), `message`, `blinkMessage` | Title in `go-october-sunset`. **Renders `message` as HTML** (`innerHTML`), unlike the other three — never pass unsanitised user input. |
-| `<app-lcars-information-message>` (6) | `title`, `message`, `blinkMessage` | Neutral bar colour. |
+| `<app-lcars-information-message>` (24) | `title` (`'Incoming message'`), `message`, `blinkMessage` | Neutral bar colour, in a rounded `$lcars-c48` frame. The only one of the four with a border. Its host carries a `1.5rem` margin above and below, so do not add spacing around it; a flex or grid parent with a `gap` sets that margin to `0`, as the chat page does. |
 | `<app-loading-bar>` (72) | `loadingText` (`'Loading'`) | Starfleet emblem plus an animated text bar. The standard in-flight state. |
 | `<app-alert-panel>` (1) | `state` (`'red' \| 'yellow' \| 'green' \| 'blue' \| 'grey'`), `title`, `subtitle`, `ariaLive`, `ariaLabel` | The full-width bridge alert panel. Sized entirely in container-query units, so it scales with its container rather than the viewport. `AlertPanelShowcaseComponent` renders all five states side by side. Currently used only by the service-interruption page. |
 
@@ -578,6 +590,46 @@ ordering by endeavour nodes and no pinned-only filter, since neither endeavour
 progress nor an owner's pins are ever published. Its platform and launcher
 options are derived from the names present on the accounts on show, as it has no
 lookup table to draw on.
+
+### Choosing several values
+
+**`<app-lcars-multi-select>`** (1) — a chooser for more than one value. Closed,
+it is the size and shape of a `.lcars-select-container`; pressed, it drops a
+list of tick boxes over the page. It is used for the seven captain filters on
+the account page.
+
+| Input | Type | Notes |
+|---|---|---|
+| `label` | `string` (required) | What is being chosen. Names the button and the list. |
+| `allText` | `string` (required) | Shown with nothing ticked, such as "All Species". |
+| `options` | `(string \| { value, label })[]` (required) | In the order to list them. Pass plain strings where the value is already what the reader should see. |
+| `selected` | `string[]` | The values ticked. Two-way: `[(selected)]`, or `[selected]` with `(selectedChange)`. Kept in the order of `options`. |
+
+```html
+<app-lcars-multi-select
+  label="Species"
+  allText="All Species"
+  [options]="uniqueSpecies()"
+  [(selected)]="filterSpecies" />
+```
+
+- Closed, it shows the one choice by name, or how many ("3 selected") with
+  their names in the button's `title`.
+- Each tick takes effect at once. The component only holds the choice: in a
+  filter, match any of the ticked values, treat none as no filter, and count
+  the filter once however many are ticked.
+- It is a button with `aria-expanded` over a named group of native tick boxes,
+  not an ARIA listbox. Opening moves to the first box; the arrow keys, Home and
+  End move between boxes, Space ticks, Escape closes and returns to the button,
+  and tabbing away or pressing elsewhere closes it.
+- The list is a CDK overlay drawn as an inline popover, so a panel with
+  `overflow: hidden` cannot clip it, it opens upwards where there is no room
+  below, and the Tab order still runs from the button into the list. In Jest,
+  which has no popovers, look for it in `document` rather than the fixture.
+- A selected value missing from `options` still shows on the closed control,
+  and is dropped at the next tick.
+
+### Stat tiles
 
 **`<app-stat-info-card>`** (2) — a split stat tile: label and value on the left,
 a large watermark icon bleeding off the bottom-right, optional CTA link along

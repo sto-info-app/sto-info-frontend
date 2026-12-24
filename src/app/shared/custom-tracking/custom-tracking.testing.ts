@@ -1,4 +1,5 @@
 import {
+  CustomTrackingConditionValues,
   CustomTrackingConfiguration,
   CustomTrackingEmptyMode,
   CustomTrackingField,
@@ -120,6 +121,9 @@ export function aConfiguration(
       MAX_TAG_LENGTH: 40,
       MAX_IMAGE_ALT_LENGTH: 200,
       MAX_PLACEHOLDER_LENGTH: 80,
+      MAX_CONDITIONS_PER_ITEM: 3,
+      MAX_VALUES_PER_CONDITION: 100,
+      MAX_CONDITION_LEVEL: 65,
     },
     fieldBounds: {
       RATING_MAXIMA: [3, 5, 10],
@@ -142,5 +146,24 @@ export function aConfiguration(
       },
     ],
     ...overrides,
+  };
+}
+
+/**
+ * What a condition can list: enough of each to choose between.
+ *
+ * @returns The values, by attribute.
+ */
+export function someConditionValues(): CustomTrackingConditionValues {
+  return {
+    CLASS: [
+      { id: 'tactical', name: 'Tactical' },
+      { id: 'science', name: 'Science' },
+    ],
+    ALLEGIANCE: [{ id: 'federation', name: 'Federation' }],
+    FACTION: [{ id: 'starfleet', name: 'Starfleet' }],
+    SPECIES: [{ id: 'vulcan', name: 'Vulcan' }],
+    SEX: [{ id: 'female', name: 'Female' }],
+    RECRUIT_TYPE: [{ id: 'delta', name: 'Delta Recruit' }],
   };
 }

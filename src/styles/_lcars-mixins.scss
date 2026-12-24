@@ -57,6 +57,40 @@
   }
 }
 
+// The face of a chooser inside `.lcars-select-container`: bold black type below
+// the container's label, and the LCARS arrow. Worn by a native `<select>` and
+// by the button `<app-lcars-multi-select>` puts in its place.
+@mixin lcars-select-face {
+  background: transparent;
+  border: none;
+  display: block;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  font-stretch: condensed;
+  color: vars.$a11y-black;
+  -webkit-text-fill-color: vars.$a11y-black;
+  cursor: pointer;
+  appearance: none;
+  width: 100%;
+  min-height: 4rem;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+
+  // top: push text below label (container-top-pad + label-height + gap)
+  // right: arrow space + container-right-pad
+  // bottom/left: mirror container padding
+  padding: 1.5rem 2.5rem 0.5rem 1rem;
+
+  // Custom arrow using data URI SVG (black triangle, 8x5px)
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='#{url-colour(vars.$a11y-black)}'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.2rem center;
+  background-size: 8px 5px;
+  height: auto;
+  line-height: 1.4;
+}
+
 @mixin lcars-icon-button(
   $base-color: vars.$lcars-perano,
   $hover-color: vars.$lcars-sunflower
@@ -268,4 +302,64 @@
     color-mix(in srgb, var(--lcars-panel-accent) 80%, #{vars.$lcars-black});
   color: vars.$lcars-black;
   text-decoration: none;
+}
+
+// ─── The video frame ─────────────────────────────────────────────────────────
+// Every video on the site, whichever feature shows it: one size, one border,
+// one set of corners. The still a reader presses and the player that replaces
+// it both take the frame, and the border is counted inside its size, so
+// pressing play swaps a picture for a video without moving the page.
+
+// A player, or anything else that fills the frame by itself.
+@mixin lcars-video-frame {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px solid vars.$lcars-sunflower;
+  border-radius: 10px;
+}
+
+// The button holding a still. It is a picture, not one of the site's buttons,
+// so the size, margin and padding the theme gives every `button` are taken
+// back. The still is lifted out of the flow so that its own shape, or its
+// absence, never changes the frame's.
+@mixin lcars-video-poster {
+  @include lcars-video-frame;
+
+  position: relative;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // The theme dims a whole button under the pointer or the focus, and takes
+  // the outline away. Only the picture dims here, so the border keeps its
+  // colour. A keyboard sees that one border grow thicker, rather than a second
+  // one in another colour around it.
+  &:hover,
+  &:focus,
+  &:active {
+    filter: none;
+
+    img {
+      filter: brightness(70%);
+    }
+  }
+
+  &:focus-visible {
+    // Overlaps the border by a pixel, so no seam shows between the two.
+    outline: 5px solid vars.$lcars-sunflower;
+    outline-offset: -1px;
+  }
 }

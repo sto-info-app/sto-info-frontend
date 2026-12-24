@@ -15,6 +15,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { Observable, take } from 'rxjs';
 
 import {
+  CustomTrackingConditionSet,
+  CustomTrackingConditionValues,
   CustomTrackingConfiguration,
   CustomTrackingDeletionImpact,
   CustomTrackingField,
@@ -34,12 +36,14 @@ import { LcarsErrorMessageComponent } from 'src/app/shared/components/lcars-erro
 import { LoadingBarComponent } from 'src/app/shared/components/loading-bar/loading-bar.component';
 import { observeInZone } from 'src/app/shared/rxjs/observe-in-zone.operator';
 
+import { CustomTrackingConditionValuesService } from '../custom-tracking-condition-values.service';
 import { CustomTrackingInfoBarComponent } from '../custom-tracking-info-bar/custom-tracking-info-bar.component';
 import {
   CustomTrackingFieldInput,
   CustomTrackingGroupInput,
   CustomTrackingService,
 } from '../custom-tracking.service';
+import { describeConditions } from './custom-tracking-conditions.utility';
 import {
   countFields,
   filterDefinitions,
@@ -139,6 +143,12 @@ export class CustomTrackingDefinitionsComponent implements OnInit {
   /** What to tell the user when something failed. */
   errorMessage = '';
 
+  /** What a condition can list, or null until it has loaded. */
+  conditionValues: CustomTrackingConditionValues | null = null;
+
+  /** Whether that could not be loaded. */
+  conditionValuesFailed = false;
+
   /** Which form is open, or null. */
   editor: CustomTrackingEditorState | null = null;
 
@@ -151,6 +161,9 @@ export class CustomTrackingDefinitionsComponent implements OnInit {
   private readonly _collapsed = new Set<string>();
   private readonly _host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly _customTracking = inject(CustomTrackingService);
+  private readonly _conditionValues = inject(
+    CustomTrackingConditionValuesService,
+  );
   private readonly _dialog = inject(MatDialog);
   private readonly _ngZone = inject(NgZone);
   private readonly _cdr = inject(ChangeDetectorRef);
@@ -185,6 +198,28 @@ export class CustomTrackingDefinitionsComponent implements OnInit {
     return this.scope === CustomTrackingTargetScope.ACCOUNT
       ? 'for your accounts'
       : 'for your characters';
+  }
+
+  /**
+   * Whether what is being built may be limited to some characters.
+   *
+   * @returns True for what is tracked for characters.
+   */
+  get allowsConditions(): boolean {
+    return this.scope === CustomTrackingTargetScope.CHARACTER;
+  }
+
+  /**
+   * Which characters something appears on, in words.
+   *
+   * @param item - A section, tab or field.
+   * @param item.conditions - What decides it.
+   * @returns The words, or null where it appears on all of them.
+   */
+  appearsOn(item: {
+    conditions?: CustomTrackingConditionSet | null;
+  }): string | null {
+    return describeConditions(item.conditions, this.conditionValues);
   }
 
   /**
@@ -306,6 +341,10 @@ export class CustomTrackingDefinitionsComponent implements OnInit {
     this._collapsed.clear();
     this.activeTabs = {};
     this.load();
+
+    if (this.allowsConditions && !this.conditionValues) {
+      this.loadConditionValues();
+    }
   }
 
   /**
@@ -876,6 +915,32 @@ export class CustomTrackingDefinitionsComponent implements OnInit {
         error: () => {
           this.errorMessage = 'Unable to load your custom tracking setup.';
           this.isLoading = false;
+        },
+      });
+  }
+
+  /**
+   * Reads what a condition can list.
+   *
+   * Apart from the hierarchy rather than with it, so that a list that will not
+   * load costs somebody their conditions and not the whole builder.
+   */
+  private loadConditionValues(): void {
+    this.conditionValuesFailed = false;
+
+    this._conditionValues
+      .getValues()
+      .pipe(
+        take(1),
+        takeUntilDestroyed(this._destroyRef),
+        observeInZone(this._ngZone, this._cdr),
+      )
+      .subscribe({
+        next: values => {
+          this.conditionValues = values;
+        },
+        error: () => {
+          this.conditionValuesFailed = true;
         },
       });
   }
