@@ -9,6 +9,11 @@
   gap: 1rem;
   padding: 1rem;
 
+  // Side by side, the columns are wider than a phone, so they stack there.
+  @media (width <= 768px) {
+    flex-direction: column;
+  }
+
   #stats-main-column {
     flex: 2;
     flex-basis: 69%;
