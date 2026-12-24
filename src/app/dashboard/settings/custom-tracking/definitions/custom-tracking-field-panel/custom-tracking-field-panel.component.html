@@ -37,6 +37,13 @@
           </dd>
         </div>
 
+        @if (appearsOn) {
+          <div class="info-item">
+            <dt class="label">Appears only on</dt>
+            <dd class="value">{{ appearsOn }}</dd>
+          </div>
+        }
+
         @if (usesOptions) {
           <div class="info-item">
             <dt class="label">Choices</dt>
