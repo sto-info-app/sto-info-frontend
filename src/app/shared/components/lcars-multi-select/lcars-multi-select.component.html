@@ -32,10 +32,9 @@
   (overlayKeydown)="onOverlayKeydown($event)"
   (overlayOutsideClick)="close()"
   (detach)="close()">
-  <div
+  <fieldset
     #panel
     class="multi-select__panel"
-    role="group"
     [id]="panelId"
     [attr.aria-labelledby]="labelId"
     (focusout)="onFocusOut($event)">
@@ -52,5 +51,5 @@
     } @empty {
       <p class="multi-select__empty">Nothing to choose from.</p>
     }
-  </div>
+  </fieldset>
 </ng-template>

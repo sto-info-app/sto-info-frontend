@@ -47,12 +47,12 @@ describe('LcarsMultiSelectComponent', () => {
 
   /** @returns The list, or null while it is closed. */
   const panel = (): HTMLElement | null =>
-    document.querySelector('[role="group"]');
+    document.querySelector('fieldset.multi-select__panel');
 
   /** @returns The tick boxes on show. */
   const boxes = (): HTMLInputElement[] => [
     ...document.querySelectorAll<HTMLInputElement>(
-      '[role="group"] input[type="checkbox"]',
+      'fieldset.multi-select__panel input[type="checkbox"]',
     ),
   ];
 

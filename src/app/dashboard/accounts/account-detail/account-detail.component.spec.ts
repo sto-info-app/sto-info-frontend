@@ -823,7 +823,9 @@ describe('AccountDetailComponent', () => {
       dropDowns()[4].click();
       fixture.detectChanges();
       document
-        .querySelectorAll<HTMLInputElement>('[role="group"] input')[0]
+        .querySelectorAll<HTMLInputElement>(
+          'fieldset.multi-select__panel input',
+        )[0]
         .click();
       fixture.detectChanges();
 

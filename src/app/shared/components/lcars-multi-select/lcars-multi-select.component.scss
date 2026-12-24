@@ -31,10 +31,12 @@
   white-space: nowrap;
 }
 
-// The list drops over what is beneath it, edged in the control's own colour.
+// The list drops over what is beneath it, edged in the control's own colour. A
+// fieldset, for its group role, without the margin a group on the page has.
 .multi-select__panel {
   box-sizing: border-box;
   width: 100%;
+  margin: 0;
   max-height: min(20rem, 45vh);
   overflow-y: auto;
   overscroll-behavior: contain;
