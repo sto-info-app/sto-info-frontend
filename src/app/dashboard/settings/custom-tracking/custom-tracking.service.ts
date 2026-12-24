@@ -7,6 +7,7 @@ import { AuthService } from 'src/app/core/auth/auth.service';
 import {
   CustomTrackingAgreement,
   CustomTrackingAnswerSubmission,
+  CustomTrackingConditionSet,
   CustomTrackingConfiguration,
   CustomTrackingDeletionImpact,
   CustomTrackingField,
@@ -29,6 +30,8 @@ export interface CustomTrackingGroupInput {
   name?: string;
   description?: string | null;
   publiclyVisible?: boolean;
+  /** Characters only. Null for all of them; left out to leave it alone. */
+  conditions?: CustomTrackingConditionSet | null;
 }
 
 /** What a caller may set when creating a field. */

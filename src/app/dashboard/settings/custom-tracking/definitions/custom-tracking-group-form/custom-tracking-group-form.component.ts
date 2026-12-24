@@ -10,6 +10,7 @@ import {
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import {
+  CustomTrackingConditionValues,
   CustomTrackingLimits,
   CustomTrackingSection,
   CustomTrackingTab,
@@ -18,6 +19,11 @@ import { LcarsErrorMessageComponent } from 'src/app/shared/components/lcars-erro
 import { LcarsToggleComponent } from 'src/app/shared/components/lcars-toggle/lcars-toggle.component';
 
 import { CustomTrackingGroupInput } from '../../custom-tracking.service';
+import { CustomTrackingConditionEditorComponent } from '../custom-tracking-condition-editor/custom-tracking-condition-editor.component';
+import {
+  conditionsForm,
+  conditionsFromForm,
+} from '../custom-tracking-conditions.utility';
 import { LcarsPanelComponent } from 'src/app/shared/components/lcars-panel/lcars-panel.component';
 
 /** Distinguishes one form from another, for label and error associations. */
@@ -35,6 +41,8 @@ let nextGroupFormId = 0;
  * a tab marked public inside a private section stays private, and the form
  * says so rather than leaving the user to discover it from a page that shows
  * nothing.
+ *
+ * What is tracked for characters can also be limited to some of them.
  */
 @Component({
   selector: 'app-custom-tracking-group-form',
@@ -46,6 +54,7 @@ let nextGroupFormId = 0;
     ReactiveFormsModule,
     LcarsErrorMessageComponent,
     LcarsToggleComponent,
+    CustomTrackingConditionEditorComponent,
   ],
 })
 export class CustomTrackingGroupFormComponent implements OnInit {
@@ -65,6 +74,20 @@ export class CustomTrackingGroupFormComponent implements OnInit {
    * section, and a tab marked public beneath a private section stays private.
    */
   @Input() ancestorPublic = true;
+
+  /**
+   * Whether this may be limited to some characters.
+   *
+   * Only what is tracked for characters can be. The server refuses conditions
+   * on anything tracked for accounts, so nothing is asked or sent there.
+   */
+  @Input() allowsConditions = false;
+
+  /** What a condition can list, or null until it has loaded. */
+  @Input() conditionValues: CustomTrackingConditionValues | null = null;
+
+  /** Whether that could not be loaded. */
+  @Input() conditionValuesFailed = false;
 
   /**
    * What the heading adds after the kind, if anything.
@@ -94,6 +117,7 @@ export class CustomTrackingGroupFormComponent implements OnInit {
     name: ['', [Validators.required]],
     description: [''],
     publiclyVisible: false,
+    conditions: conditionsForm(null, 0),
   });
 
   /**
@@ -107,8 +131,13 @@ export class CustomTrackingGroupFormComponent implements OnInit {
       Validators.maxLength(this.limits.MAX_DESCRIPTION_LENGTH),
     );
 
+    this.groupForm.setControl(
+      'conditions',
+      conditionsForm(this.group?.conditions, this.limits.MAX_CONDITION_LEVEL),
+    );
+
     if (this.group) {
-      this.groupForm.setValue({
+      this.groupForm.patchValue({
         name: this.group.name,
         description: this.group.description ?? '',
         publiclyVisible: this.group.publiclyVisible,
@@ -153,6 +182,9 @@ export class CustomTrackingGroupFormComponent implements OnInit {
       // is ever stored.
       description: description === '' ? null : description,
       publiclyVisible: entered.publiclyVisible,
+      ...(this.allowsConditions && {
+        conditions: conditionsFromForm(this.groupForm.controls.conditions),
+      }),
     });
   }
 }

@@ -38,6 +38,15 @@ describe('LcarsInformationMessageComponent', () => {
     expect(messageElement.nativeElement.textContent).toBe('Test Message');
   });
 
+  // The frame leaves a phone too little width for the longer titles on one
+  // line, and a pinned title would spill over the message.
+  it('should let a long title wrap inside its bar', () => {
+    fixture.detectChanges();
+
+    const bar = fixture.debugElement.query(By.css('.lcars-text-bar'));
+    expect(bar.nativeElement.classList).toContain('lcars-text-bar--wraps');
+  });
+
   it('should add blink class if blinkMessage is true', () => {
     setComponentProperties(fixture, component, { blinkMessage: true });
 

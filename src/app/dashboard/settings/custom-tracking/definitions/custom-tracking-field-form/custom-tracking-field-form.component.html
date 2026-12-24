@@ -109,6 +109,16 @@
         </output>
       }
 
+      @if (allowsConditions) {
+        <app-custom-tracking-condition-editor
+          [form]="fieldForm.controls.conditions"
+          [kind]="'field'"
+          [limits]="configuration.limits"
+          [values]="conditionValues"
+          [valuesFailed]="conditionValuesFailed">
+        </app-custom-tracking-condition-editor>
+      }
+
       @if (settingDescriptors.length) {
         <fieldset
           class="custom-tracking-settings lcars-rotate"

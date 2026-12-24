@@ -303,3 +303,63 @@
   color: vars.$lcars-black;
   text-decoration: none;
 }
+
+// ─── The video frame ─────────────────────────────────────────────────────────
+// Every video on the site, whichever feature shows it: one size, one border,
+// one set of corners. The still a reader presses and the player that replaces
+// it both take the frame, and the border is counted inside its size, so
+// pressing play swaps a picture for a video without moving the page.
+
+// A player, or anything else that fills the frame by itself.
+@mixin lcars-video-frame {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px solid vars.$lcars-sunflower;
+  border-radius: 10px;
+}
+
+// The button holding a still. It is a picture, not one of the site's buttons,
+// so the size, margin and padding the theme gives every `button` are taken
+// back. The still is lifted out of the flow so that its own shape, or its
+// absence, never changes the frame's.
+@mixin lcars-video-poster {
+  @include lcars-video-frame;
+
+  position: relative;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // The theme dims a whole button under the pointer or the focus, and takes
+  // the outline away. Only the picture dims here, so the border keeps its
+  // colour. A keyboard sees that one border grow thicker, rather than a second
+  // one in another colour around it.
+  &:hover,
+  &:focus,
+  &:active {
+    filter: none;
+
+    img {
+      filter: brightness(70%);
+    }
+  }
+
+  &:focus-visible {
+    // Overlaps the border by a pixel, so no seam shows between the two.
+    outline: 5px solid vars.$lcars-sunflower;
+    outline-offset: -1px;
+  }
+}

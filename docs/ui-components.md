@@ -411,6 +411,14 @@ category accents.
 `mixins.lcars-value`, `mixins.lcars-info-grid($cols)` and `mixins.lcars-badge`
 cover the smaller pieces.
 
+**Videos** share one frame: 16:9, a 3px `$lcars-sunflower` border and 10px
+corners, wherever they appear. A player takes `mixins.lcars-video-frame` and
+the button holding a still takes `mixins.lcars-video-poster`, which adds the
+play button's hover and focus (the border thickens; there is never a second
+one in another colour). Both are the same size, border included, so
+pressing play never moves the page. A YouTube link in Markdown gets the frame
+from `.md-video` in `_markdown.scss`. Don't give a video a border of its own.
+
 ### Lists and page layout
 
 | Class / mixin | What it is |
@@ -479,7 +487,7 @@ writing, as a guide to how load-bearing each one is.
 | `<app-lcars-error-message>` (73) | `title` (`'Red Alert'`), `message`, `blinkMessage` | Bar + body + closing bar. Title in `go-mars`. The default error surface everywhere. |
 | `<app-lcars-success-message>` (11) | `title`, `message`, `blinkMessage` | Title in `go-c60` (green). |
 | `<app-lcars-warning-message>` (5) | `title` (`'Yellow Alert'`), `message`, `blinkMessage` | Title in `go-october-sunset`. **Renders `message` as HTML** (`innerHTML`), unlike the other three — never pass unsanitised user input. |
-| `<app-lcars-information-message>` (6) | `title`, `message`, `blinkMessage` | Neutral bar colour. |
+| `<app-lcars-information-message>` (24) | `title` (`'Incoming message'`), `message`, `blinkMessage` | Neutral bar colour, in a rounded `$lcars-c48` frame. The only one of the four with a border. Its host carries a `1.5rem` margin above and below, so do not add spacing around it; a flex or grid parent with a `gap` sets that margin to `0`, as the chat page does. |
 | `<app-loading-bar>` (72) | `loadingText` (`'Loading'`) | Starfleet emblem plus an animated text bar. The standard in-flight state. |
 | `<app-alert-panel>` (1) | `state` (`'red' \| 'yellow' \| 'green' \| 'blue' \| 'grey'`), `title`, `subtitle`, `ariaLive`, `ariaLabel` | The full-width bridge alert panel. Sized entirely in container-query units, so it scales with its container rather than the viewport. `AlertPanelShowcaseComponent` renders all five states side by side. Currently used only by the service-interruption page. |
 

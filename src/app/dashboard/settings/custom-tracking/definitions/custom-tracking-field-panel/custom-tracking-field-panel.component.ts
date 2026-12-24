@@ -51,6 +51,9 @@ export class CustomTrackingFieldPanelComponent {
   /** Whether the type draws its answers from a list of options. */
   @Input() usesOptions = false;
 
+  /** Which characters it appears on, in words, or null for all of them. */
+  @Input() appearsOn: string | null = null;
+
   /** Whether a change is in flight anywhere in the builder. */
   @Input() isSaving = false;
 

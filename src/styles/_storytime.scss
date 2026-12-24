@@ -2313,46 +2313,15 @@ app-storytime-tag-row {
 // land in the middle of the writing. Its colour is on the panel itself, from
 // the map every panel colour comes from.
 .storytime-media {
-  // The still, the player that replaces it and the button holding the still
-  // are all one size, so pressing play swaps a picture for a video rather than
-  // resizing the page around it. That size is the width of the Chapter around
-  // it, which is why the reader page asks YouTube for its full-size still
-  // rather than the 480-wide one every video has.
-  &__thumbnail,
-  &__poster,
+  // The frame every video on the site has, inside the panel. It is as wide as
+  // the Chapter around it, which is why the reader page asks YouTube for its
+  // full-size still rather than the 480-wide one every video has.
   &__player {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    border-radius: 6px;
+    @include mixins.lcars-video-frame;
   }
 
-  // The still is a picture, not one of the site's buttons. The element rule
-  // that shapes every LCARS button fixes them all at 200 by 60, which left the
-  // still overflowing its own button and lying across the caption beneath it,
-  // so the sizing is taken back here.
   &__poster {
-    display: block;
-    position: relative;
-    height: auto;
-    margin: 0;
-    padding: 0;
-    border: none;
-    background: none;
-
-    // Nothing but the picture rides in this button, so the line box a
-    // baseline-aligned image sits on has nothing to align to and only adds a
-    // strip of panel under the still.
-    line-height: 0;
-    cursor: pointer;
-  }
-
-  &__thumbnail {
-    display: block;
-  }
-
-  &__player {
-    border: none;
+    @include mixins.lcars-video-poster;
   }
 
   &__play {

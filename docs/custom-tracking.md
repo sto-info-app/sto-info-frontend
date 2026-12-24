@@ -22,6 +22,7 @@ This document covers only what is specific to the interface.
 ```text
 src/app/dashboard/settings/custom-tracking/
 ├── custom-tracking.service.ts             the API client
+├── custom-tracking-condition-values.service  what a condition can list
 ├── custom-tracking-settings.component     the page, its gate and its panels
 ├── custom-tracking-agreement/             the content agreement gate
 ├── values/
@@ -34,6 +35,8 @@ src/app/dashboard/settings/custom-tracking/
 └── definitions/
     ├── custom-tracking-definitions.component   the builder
     ├── custom-tracking-field-settings.*        which settings each type has
+    ├── custom-tracking-conditions.utility      conditions as a form and in words
+    ├── custom-tracking-condition-editor/       which characters something is on
     ├── custom-tracking-definition-filter.*     search across the hierarchy
     ├── custom-tracking-deletion-message.*      what a confirmation says
     ├── custom-tracking-reordering.*            moving and dragging
@@ -147,6 +150,30 @@ route all ask first, through one shared confirmation
 (`shared/guards/unsaved-changes.guard.ts`) so the question is worded the same
 however somebody is about to leave. The route guard cannot see a closed tab or
 an address typed over the top, so `beforeunload` is cancelled as well.
+
+## Conditions: what appears on which characters
+
+A section, tab or field tracked for characters can carry conditions on the
+character's level, class, allegiance, faction, species, sex and recruit type.
+The server decides what they hide. The owner's record, the picture routes and
+the public registry page all arrive with hidden items already left out, so
+nothing here tests a condition, and nothing here should start to.
+
+What the frontend does is let them be written and say that they are there:
+
+- `definitions/custom-tracking-condition-editor` draws them inside the section,
+  tab and field forms. Its controls are a group within that form, so they are
+  saved, refused and abandoned with everything else.
+- `definitions/custom-tracking-conditions.utility.ts` builds those controls,
+  reads them back, and puts a set of conditions into words for the builder.
+- `custom-tracking-condition-values.service.ts` fetches the six lists a
+  condition can choose from, once per visit, when somebody first builds for
+  characters.
+
+Nothing is offered or sent for accounts, because the server refuses it there.
+
+A character with an empty record may have had everything hidden, so the values
+editor does not tell its owner that they have defined nothing.
 
 ## Nothing is deleted without saying what goes with it
 

@@ -48,6 +48,9 @@ export class CustomTrackingInfoBarComponent {
   /** Whether a moderator has hidden it. */
   @Input() suppressed = false;
 
+  /** Whether it appears on some characters rather than all of them. */
+  @Input() conditional = false;
+
   /**
    * Whether this panel describes a section rather than a tab.
    *

@@ -1,0 +1,161 @@
+<fieldset
+  class="custom-tracking-conditions lcars-rotate"
+  [formGroup]="form">
+  <legend>Which characters this {{ kind }} appears on</legend>
+
+  <p class="field-hint">
+    @if (conditions.length === 0) {
+      All of them. Add a condition to show this {{ kind }} only on the
+      characters it applies to.
+    } @else {
+      A character that does not match does not have this {{ kind }}. Anything
+      already recorded is kept, and comes back if the character matches again.
+    }
+  </p>
+
+  @if (conditions.length > 1) {
+    <div class="lcars-select-container">
+      <label
+        class="select-label"
+        [attr.for]="editorId + '-match'"
+        >Show this {{ kind }} when</label
+      >
+      <select
+        formControlName="match"
+        [id]="editorId + '-match'">
+        <option [value]="match.ALL">All match</option>
+        <option [value]="match.ANY">Any match</option>
+      </select>
+    </div>
+  }
+
+  @for (condition of conditions; track condition; let index = $index) {
+    <fieldset
+      class="custom-tracking-condition lcars-rotate"
+      [formGroup]="condition">
+      <legend>Condition {{ index + 1 }}</legend>
+
+      <div class="lcars-select-container">
+        <label
+          class="select-label"
+          [attr.for]="editorId + '-attribute-' + index"
+          >Check the character’s</label
+        >
+        <select
+          formControlName="attribute"
+          [id]="editorId + '-attribute-' + index"
+          (change)="onAttributeChange(condition)">
+          @for (attribute of attributes; track attribute.value) {
+            <option [value]="attribute.value">{{ attribute.label }}</option>
+          }
+        </select>
+      </div>
+
+      @if (isLevel(condition)) {
+        <div class="lcars-select-container">
+          <label
+            class="select-label"
+            [attr.for]="editorId + '-comparison-' + index"
+            >Level is</label
+          >
+          <select
+            formControlName="comparison"
+            [id]="editorId + '-comparison-' + index">
+            @for (comparison of comparisons; track comparison.value) {
+              <option [value]="comparison.value">{{ comparison.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="lcars-field-columns lcars-rotate">
+          @if (asksMinimum(condition)) {
+            <div class="lcars-input-container">
+              <label [attr.for]="editorId + '-minimum-' + index">
+                Lowest level
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                formControlName="minimum"
+                [id]="editorId + '-minimum-' + index"
+                [attr.max]="limits.MAX_CONDITION_LEVEL"
+                [attr.aria-describedby]="editorId + '-problem-' + index"
+                [attr.aria-invalid]="condition.touched && condition.invalid" />
+            </div>
+          }
+
+          @if (asksMaximum(condition)) {
+            <div class="lcars-input-container">
+              <label [attr.for]="editorId + '-maximum-' + index">
+                Highest level
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                formControlName="maximum"
+                [id]="editorId + '-maximum-' + index"
+                [attr.max]="limits.MAX_CONDITION_LEVEL"
+                [attr.aria-describedby]="editorId + '-problem-' + index"
+                [attr.aria-invalid]="condition.touched && condition.invalid" />
+            </div>
+          }
+        </div>
+      } @else if (values) {
+        <fieldset
+          class="custom-tracking-value-group lcars-rotate"
+          [attr.aria-describedby]="editorId + '-problem-' + index">
+          <legend>Any of these</legend>
+          <div class="custom-tracking-value-choices">
+            @for (value of valuesFor(condition); track value.id) {
+              <label class="custom-tracking-value-choice">
+                <input
+                  type="checkbox"
+                  [checked]="isChosen(condition, value.id)"
+                  (change)="toggle(condition, value.id)" />
+                {{ value.name }}
+              </label>
+            }
+          </div>
+        </fieldset>
+      } @else {
+        <output class="custom-tracking-notice">
+          {{
+            valuesFailed
+              ? 'The list to choose from could not be loaded. Reload the page to try again.'
+              : 'Loading the list to choose from.'
+          }}
+        </output>
+      }
+
+      <p
+        class="custom-tracking-condition-problem"
+        [id]="editorId + '-problem-' + index">
+        {{ condition.getError('condition') }}
+      </p>
+
+      <button
+        type="button"
+        class="lcars-btn lcars-btn-auto red"
+        [attr.aria-label]="'Remove condition ' + (index + 1)"
+        (click)="remove(index)">
+        Remove
+      </button>
+    </fieldset>
+  }
+
+  @if (canAdd) {
+    <button
+      type="button"
+      class="lcars-btn lcars-btn-auto"
+      [id]="editorId + '-add'"
+      (click)="add()">
+      Add a condition
+    </button>
+  } @else {
+    <output class="custom-tracking-notice">
+      This {{ kind }} already has as many conditions as it may.
+    </output>
+  }
+</fieldset>

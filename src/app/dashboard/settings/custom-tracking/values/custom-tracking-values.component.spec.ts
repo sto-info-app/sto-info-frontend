@@ -337,6 +337,21 @@ describe('CustomTrackingValuesComponent', () => {
       expect(text()).toContain('You have not defined anything to record');
     });
 
+    // A character can have nothing because conditions left it nothing, so
+    // saying its owner defined nothing would be untrue.
+    it('does not say nothing was defined for a character', () => {
+      getRecord.mockReturnValue(of(record({ sections: [] })));
+      build();
+      component.chooseScope(CustomTrackingTargetScope.CHARACTER);
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+
+      expect(text()).toContain(
+        'There is nothing to record against this character yet.',
+      );
+      expect(text()).not.toContain('You have not defined anything');
+    });
+
     it('marks a public section as public in words', () => {
       getRecord.mockReturnValue(
         of(record({ sections: [section({ publiclyVisible: true })] })),
