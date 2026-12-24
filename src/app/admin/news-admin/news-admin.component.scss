@@ -190,19 +190,6 @@
     font-size: 0.8em;
     vertical-align: baseline;
   }
-
-  .md-video {
-    width: 100%;
-    margin: 1rem 0;
-    aspect-ratio: 16 / 9;
-
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      border-radius: 0 18px 18px 0;
-    }
-  }
 }
 /* stylelint-enable selector-pseudo-element-no-unknown */
 

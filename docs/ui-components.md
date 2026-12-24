@@ -407,6 +407,14 @@ category accents.
 `mixins.lcars-value`, `mixins.lcars-info-grid($cols)` and `mixins.lcars-badge`
 cover the smaller pieces.
 
+**Videos** share one frame: 16:9, a 3px `$lcars-sunflower` border and 10px
+corners, wherever they appear. A player takes `mixins.lcars-video-frame` and
+the button holding a still takes `mixins.lcars-video-poster`, which adds the
+play button's hover and focus (the border thickens; there is never a second
+one in another colour). Both are the same size, border included, so
+pressing play never moves the page. A YouTube link in Markdown gets the frame
+from `.md-video` in `_markdown.scss`. Don't give a video a border of its own.
+
 ### Lists and page layout
 
 | Class / mixin | What it is |
