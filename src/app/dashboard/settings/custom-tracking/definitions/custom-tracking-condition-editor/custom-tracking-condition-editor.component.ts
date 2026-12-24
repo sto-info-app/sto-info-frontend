@@ -79,9 +79,9 @@ export class CustomTrackingConditionEditorComponent implements OnChanges {
    */
   ngOnChanges(): void {
     for (const condition of this.conditions) {
-      const offered = this.valuesFor(condition).map(({ id }) => id);
+      const offered = new Set(this.valuesFor(condition).map(({ id }) => id));
       const { valueIds } = condition.controls;
-      const kept = valueIds.value.filter(id => offered.includes(id));
+      const kept = valueIds.value.filter(id => offered.has(id));
 
       if (this.values && kept.length < valueIds.value.length) {
         valueIds.setValue(kept);
