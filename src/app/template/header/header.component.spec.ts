@@ -103,14 +103,25 @@ describe('HeaderComponent', () => {
       expect(component.showScrollButton).toBe(false);
     });
 
-    it('should scroll to top when scrollToTop is called', () => {
+    it('glides to the top where the browser cannot report a motion preference', () => {
       const scrollToSpy = jest.fn();
       Object.defineProperty(globalThis, 'scrollTo', {
         writable: true,
         value: scrollToSpy,
       });
+      // jsdom has had matchMedia since version 31; an older browser may not.
+      Object.defineProperty(globalThis, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: undefined,
+      });
 
-      component.scrollToTop();
+      try {
+        component.scrollToTop();
+      } finally {
+        delete (globalThis as { matchMedia?: unknown }).matchMedia;
+      }
+
       expect(scrollToSpy).toHaveBeenCalledWith({
         top: 0,
         behavior: 'smooth',

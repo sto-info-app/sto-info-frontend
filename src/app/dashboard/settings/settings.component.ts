@@ -577,12 +577,22 @@ export class SettingsComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // A folded section stays hidden until it is drawn again, and nothing
+    // hidden can take focus, so opening one leaves the rest to the next
+    // render, which reveal() asks for.
+    const folded = this._sections().filter(
+      (section, index) =>
+        !section.isExpanded &&
+        this._sectionElements()[index].nativeElement.contains(target),
+    );
+
+    if (folded.length > 0) {
+      folded.forEach(section => section.reveal());
+
+      return;
+    }
+
     this._pendingSetting = null;
-    this._sectionElements().forEach((section, index) => {
-      if (section.nativeElement.contains(target)) {
-        this._sections()[index].reveal();
-      }
-    });
 
     // Each anchor is the field or row around a control, never the control.
     const control = target.querySelector<HTMLElement>('select, button, input');
