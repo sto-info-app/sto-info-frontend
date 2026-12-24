@@ -53,6 +53,14 @@ describe('CustomTrackingInfoBarComponent', () => {
     expect(text()).toContain('tab');
   });
 
+  it('marks only what appears on some characters', () => {
+    build();
+    expect(text()).not.toContain('Some characters');
+
+    build({ conditional: true });
+    expect(text()).toContain('Some characters');
+  });
+
   it('says what is inside where it was given a count', () => {
     build({ summary: '2 fields' });
 

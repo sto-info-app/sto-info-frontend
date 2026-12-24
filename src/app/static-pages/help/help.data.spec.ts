@@ -280,6 +280,15 @@ describe('help data', () => {
       },
     );
 
+    // Quoted from the condition editor, so a reader can find it.
+    it('should explain conditions in the words the editor uses', () => {
+      expect(copy()).toContain('Which characters this section appears on');
+      expect(copy()).toContain('Add a condition');
+      expect(copy()).toContain('Show this section when');
+      expect(copy()).toContain('Some characters');
+      expect(copy()).toContain('Anything already recorded in it is kept');
+    });
+
     // The chain is the thing people get wrong, and getting it wrong means
     // publishing something they meant to keep to themselves. The retention
     // window is the other, because it is the only window in which a deletion

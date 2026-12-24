@@ -21,7 +21,8 @@
       [name]="name"
       [summary]="childSummary"
       [publiclyVisible]="publiclyVisible"
-      [suppressed]="suppressed">
+      [suppressed]="suppressed"
+      [conditional]="appearsOn !== null">
       <app-custom-tracking-reorder-controls
         infoActions
         [itemName]="name"
@@ -60,6 +61,12 @@
 
     @if (description) {
       <p class="custom-tracking-panel-description">{{ description }}</p>
+    }
+
+    @if (appearsOn) {
+      <p class="custom-tracking-panel-description">
+        Appears only on {{ appearsOn }}.
+      </p>
     }
 
     <ng-content></ng-content>

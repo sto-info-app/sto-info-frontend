@@ -16,6 +16,10 @@
       <span class="custom-tracking-badge muted">Private</span>
     }
 
+    @if (conditional) {
+      <span class="custom-tracking-badge">Some characters</span>
+    }
+
     @if (suppressed) {
       <span class="custom-tracking-badge warning">Hidden by a moderator</span>
     }

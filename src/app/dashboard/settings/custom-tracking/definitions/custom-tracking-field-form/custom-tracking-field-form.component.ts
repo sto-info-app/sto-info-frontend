@@ -16,6 +16,7 @@ import {
 } from '@angular/forms';
 
 import {
+  CustomTrackingConditionValues,
   CustomTrackingConfiguration,
   CustomTrackingEmptyMode,
   CustomTrackingField,
@@ -26,6 +27,11 @@ import { LcarsErrorMessageComponent } from 'src/app/shared/components/lcars-erro
 import { LcarsToggleComponent } from 'src/app/shared/components/lcars-toggle/lcars-toggle.component';
 
 import { CustomTrackingFieldInput } from '../../custom-tracking.service';
+import { CustomTrackingConditionEditorComponent } from '../custom-tracking-condition-editor/custom-tracking-condition-editor.component';
+import {
+  conditionsForm,
+  conditionsFromForm,
+} from '../custom-tracking-conditions.utility';
 import {
   CUSTOM_TRACKING_CATEGORY_LABELS,
   CUSTOM_TRACKING_EMPTY_MODE_CHOICES,
@@ -83,6 +89,7 @@ let nextFieldFormId = 0;
     ReactiveFormsModule,
     LcarsErrorMessageComponent,
     LcarsToggleComponent,
+    CustomTrackingConditionEditorComponent,
   ],
 })
 export class CustomTrackingFieldFormComponent implements OnInit {
@@ -94,6 +101,20 @@ export class CustomTrackingFieldFormComponent implements OnInit {
 
   /** Whether the section and tab above this field are both public. */
   @Input() ancestorPublic = true;
+
+  /**
+   * Whether this may be limited to some characters.
+   *
+   * Only what is tracked for characters can be. The server refuses conditions
+   * on anything tracked for accounts, so nothing is asked or sent there.
+   */
+  @Input() allowsConditions = false;
+
+  /** What a condition can list, or null until it has loaded. */
+  @Input() conditionValues: CustomTrackingConditionValues | null = null;
+
+  /** Whether that could not be loaded. */
+  @Input() conditionValuesFailed = false;
 
   /** Whether a save is in flight. */
   @Input() isSaving = false;
@@ -130,6 +151,7 @@ export class CustomTrackingFieldFormComponent implements OnInit {
     ownerEmptyMode: CustomTrackingEmptyMode.SHOW_LABEL,
     publicEmptyMode: CustomTrackingEmptyMode.HIDE,
     emptyPlaceholder: [''],
+    conditions: conditionsForm(null, 0),
     settings: this._formBuilder.group<
       Record<string, FormControl<CustomTrackingSettingValue>>
     >({}),
@@ -149,6 +171,11 @@ export class CustomTrackingFieldFormComponent implements OnInit {
     );
     this.fieldForm.controls.emptyPlaceholder.addValidators(
       Validators.maxLength(limits.MAX_PLACEHOLDER_LENGTH),
+    );
+
+    this.fieldForm.setControl(
+      'conditions',
+      conditionsForm(this.field?.conditions, limits.MAX_CONDITION_LEVEL),
     );
 
     if (this.field) {
@@ -384,6 +411,9 @@ export class CustomTrackingFieldFormComponent implements OnInit {
       publicEmptyMode: entered.publicEmptyMode,
       emptyPlaceholder: placeholder === '' ? null : placeholder,
       configuration: configurationFromForm(this.fieldType, entered.settings),
+      ...(this.allowsConditions && {
+        conditions: conditionsFromForm(this.fieldForm.controls.conditions),
+      }),
     };
 
     // The type travels only on creation. It is fixed afterwards, and the

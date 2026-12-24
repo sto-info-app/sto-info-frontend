@@ -73,6 +73,15 @@ describe('CustomTrackingFieldPanelComponent', () => {
     expect(text()).toContain('What kind of ship it is.');
   });
 
+  it('says which characters it appears on, and nothing where that is all', () => {
+    build();
+    expect(text()).not.toContain('Appears only on');
+
+    build({ appearsOn: 'characters with level 50 or higher' });
+    expect(text()).toContain('Appears only on');
+    expect(text()).toContain('characters with level 50 or higher');
+  });
+
   // What a field asks for is one of the facts about it rather than a mark on
   // its bar: "Menu" means nothing without the word Type beside it.
   it('states the field type as a labelled value', () => {

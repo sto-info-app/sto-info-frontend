@@ -40,6 +40,17 @@ describe('CustomTrackingGroupPanelComponent', () => {
     expect(text()).toContain('4 tabs');
   });
 
+  it('says which characters it appears on, and nothing where that is all', () => {
+    build();
+    expect(text()).not.toContain('Appears only on');
+
+    build({ appearsOn: 'characters with level 50 or higher' });
+    expect(text()).toContain(
+      'Appears only on characters with level 50 or higher.',
+    );
+    expect(text()).toContain('Some characters');
+  });
+
   it('counts one child without pluralising it', () => {
     build({ childCount: 1 });
 

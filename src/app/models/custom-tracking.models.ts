@@ -131,6 +131,52 @@ export interface CustomTrackingOption {
   withdrawn: boolean;
 }
 
+/** What a condition can test about a character. */
+export enum CustomTrackingConditionAttribute {
+  CLASS = 'CLASS',
+  LEVEL = 'LEVEL',
+  FACTION = 'FACTION',
+  ALLEGIANCE = 'ALLEGIANCE',
+  SPECIES = 'SPECIES',
+  SEX = 'SEX',
+  RECRUIT_TYPE = 'RECRUIT_TYPE',
+}
+
+/** How many of an item's conditions a character has to meet. */
+export enum CustomTrackingConditionMatch {
+  ALL = 'ALL',
+  ANY = 'ANY',
+}
+
+/** One condition: a range for level, a list of values for anything else. */
+export interface CustomTrackingCondition {
+  attribute: CustomTrackingConditionAttribute;
+  valueIds?: string[];
+  minimum?: number | null;
+  maximum?: number | null;
+}
+
+/** Everything deciding which characters a section, tab or field appears on. */
+export interface CustomTrackingConditionSet {
+  match: CustomTrackingConditionMatch;
+  conditions: CustomTrackingCondition[];
+}
+
+/** One value a condition can list. */
+export interface CustomTrackingConditionValue {
+  id: string;
+  name: string;
+}
+
+/** The values a condition can list, for every attribute but level. */
+export type CustomTrackingConditionValues = Record<
+  Exclude<
+    CustomTrackingConditionAttribute,
+    CustomTrackingConditionAttribute.LEVEL
+  >,
+  CustomTrackingConditionValue[]
+>;
+
 /** One question asked of each Account or Character. */
 export interface CustomTrackingField {
   id: string;
@@ -147,6 +193,8 @@ export interface CustomTrackingField {
   configuration: Record<string, unknown>;
   suppressed: boolean;
   options: CustomTrackingOption[];
+  /** Which characters it appears on, or null for all of them. */
+  conditions?: CustomTrackingConditionSet | null;
 }
 
 /** A group of fields within a section. */
@@ -158,6 +206,8 @@ export interface CustomTrackingTab {
   orderIndex: number;
   publiclyVisible: boolean;
   suppressed: boolean;
+  /** Which characters it appears on, or null for all of them. */
+  conditions?: CustomTrackingConditionSet | null;
 }
 
 /** The outermost grouping, and the only level that names a scope. */
@@ -169,6 +219,8 @@ export interface CustomTrackingSection {
   orderIndex: number;
   publiclyVisible: boolean;
   suppressed: boolean;
+  /** Which characters it appears on, or null for all of them. */
+  conditions?: CustomTrackingConditionSet | null;
 }
 
 /** A tab with the fields inside it. */
@@ -335,6 +387,9 @@ export interface CustomTrackingLimits {
   MAX_TAG_LENGTH: number;
   MAX_IMAGE_ALT_LENGTH: number;
   MAX_PLACEHOLDER_LENGTH: number;
+  MAX_CONDITIONS_PER_ITEM: number;
+  MAX_VALUES_PER_CONDITION: number;
+  MAX_CONDITION_LEVEL: number;
 }
 
 /**

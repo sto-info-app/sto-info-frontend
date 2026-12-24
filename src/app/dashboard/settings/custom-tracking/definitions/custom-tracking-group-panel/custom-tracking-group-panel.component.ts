@@ -63,6 +63,9 @@ export class CustomTrackingGroupPanelComponent {
   /** Whether a moderator has hidden it. */
   @Input() suppressed = false;
 
+  /** Which characters it appears on, in words, or null for all of them. */
+  @Input() appearsOn: string | null = null;
+
   /** How many things are inside it. */
   @Input() childCount = 0;
 
