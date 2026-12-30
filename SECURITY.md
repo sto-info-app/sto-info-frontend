@@ -39,17 +39,16 @@ Automated security testing is performed on every pull request and on a regular s
 
 ## Known Dependency Advisory Follow-up
 
-Both the production audit gate (`npm audit --audit-level=high --omit=dev`) and the full dependency audit (`npm audit`) report **zero advisories at any severity** (last verified 2026-12-23). On 2026-12-23 a new `jest-environment-jsdom` override moved the test environment from `jsdom` 26 to the project's own `jsdom@31.3.0`, taking `parse5` from `7.3.0` to `8.1.1` for GHSA-wp8c-jm64-5g84 (high, development tree). On 2026-12-17 a lock refresh moved `css-what` (under `@angular/build`) to `8.1.0` for GHSA-4x64-245j-54h4 and the `semver@6` copies under Jest and Istanbul to `6.3.2` for GHSA-rfgr-cjwv-66j6, both moderate and in the development tree, without an override. The `deepmerge` advisory (GHSA-gcqx-w48m-w2h4), which Jest still brings in through `jest-config`, was withdrawn on 2026-11-16. `braces` via `stylelint` (GHSA-vfj7-8cjw-p6xm) is not reported, although `braces@3.0.3` is still installed. See `docs/security.md` for both.
+Both the production audit gate (`npm audit --audit-level=high --omit=dev`) and the full dependency audit (`npm audit`) report **zero advisories at any severity** (last verified 2026-12-29). On 2026-12-29 Dependabot had no open alerts. The `ws` override was removed, because `engine.io-client@6.6.9` now asks for a fixed `ws` itself, and Node.js moved to `24.24.0` (see below). On 2026-12-23 a new `jest-environment-jsdom` override moved the test environment from `jsdom` 26 to the project's own `jsdom@31.3.0`, taking `parse5` from `7.3.0` to `8.1.1` for GHSA-wp8c-jm64-5g84 (high, development tree). On 2026-12-17 a lock refresh moved `css-what` (under `@angular/build`) to `8.1.0` for GHSA-4x64-245j-54h4 and the `semver@6` copies under Jest and Istanbul to `6.3.2` for GHSA-rfgr-cjwv-66j6, both moderate and in the development tree, without an override. The `deepmerge` advisory (GHSA-gcqx-w48m-w2h4), which Jest still brings in through `jest-config`, was withdrawn on 2026-11-16. `braces` via `stylelint` (GHSA-vfj7-8cjw-p6xm) is not reported, although `braces@3.0.3` is still installed. See `docs/security.md` for both.
 
-Active overrides are intentionally limited to advisories that still require forced transitive versions. One is in the production tree, and the rest are in the development tree:
+Active overrides are intentionally limited to advisories that still require forced transitive versions. All four are in the development tree:
 
-- `ws` (versions `8.0.0` to `8.22.x` only) for GHSA-37g9-w4hg-h9qr, under `socket.io-client` → `engine.io-client`. This is the production one: without it the production audit gate fails.
 - `glob` (versions `9.0.0` to `14.0.5` only) for GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c and GHSA-c6wh-w8c3-cv3g.
 - `minimatch` (versions `7.0.0` to `11.0.9` only) for GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 and GHSA-3924-r96c-gp9w.
 - `jest-environment-jsdom` (its `jsdom` and `@types/jsdom` only) for GHSA-wp8c-jm64-5g84, in `parse5` under `jsdom@26`.
 - `qs` for GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g and GHSA-6pq8-jhm2-2vcw.
 
-The `argparse`, `compression` and `vite` overrides were removed on 2026-11-13: the `sprintf-js` advisory behind `argparse` (GHSA-hp3w-g68c-fv3c) was withdrawn, and `serve` and `@angular/build` now pin the patched `compression` and `vite` themselves. The `@puppeteer/browsers`, `basic-ftp`, `tmp` and `uuid` overrides existed only for `@lhci/cli` and were removed with it on 2026-10-27.
+The `ws` override (GHSA-37g9-w4hg-h9qr, added 2026-12-02) was removed on 2026-12-29: every copy now resolves to `ws@8.23.4` without it. The `argparse`, `compression` and `vite` overrides were removed on 2026-11-13: the `sprintf-js` advisory behind `argparse` (GHSA-hp3w-g68c-fv3c) was withdrawn, and `serve` and `@angular/build` now pin the patched `compression` and `vite` themselves. The `@puppeteer/browsers`, `basic-ftp`, `tmp` and `uuid` overrides existed only for `@lhci/cli` and were removed with it on 2026-10-27.
 
 ### Runtime and CA trust (2026-10-27)
 
@@ -58,6 +57,10 @@ In October 2026 the private keys of eight eMudhra (emSign) intermediate certific
 ### Node.js 24.22.3 (2026-11-22)
 
 Node.js 24.22.3, released on 2026-11-10, is a security release fixing nine high-severity TLS and HTTP/2 flaws, among them a remotely reachable TLS server crash (CVE-2026-126051) and TLS resumption or renegotiation changing the SNI (CVE-2026-123872). Development, CI and the Render build moved to **Node.js `24.22.3`** (`.nvmrc`, the engine range, every workflow and the setup-project action).
+
+### Node.js 24.24.0 (2026-12-29)
+
+Node.js 24.24.0, released on 2026-12-07, is a security release with four high-severity fixes: an HTTP/2 use-after-free while a file is being sent (CVE-2026-143941), TLS renegotiation keeping a stale `authorized` flag (CVE-2026-143942), bracketed IPv6 server identities in TLS hostname checks (CVE-2026-143943) and prompts while parsing public PEM keys (CVE-2026-143948), plus eleven moderate TLS, HTTP/2 and HTTPS fixes. Development, CI and the Render build moved to **Node.js `24.24.0`** (`.nvmrc`, the engine range, every workflow and the setup-project action).
 
 The current override inventory, rationale, and removal criteria are documented in `docs/security.md`.
 

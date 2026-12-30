@@ -56,7 +56,7 @@
 [![Contributors](https://img.shields.io/github/contributors/sto-info-app/sto-info-frontend?label=all%20contributors)](CONTRIBUTORS.md)
 [![Contributors workflow](https://github.com/sto-info-app/sto-info-frontend/actions/workflows/contributors.yml/badge.svg)](https://github.com/sto-info-app/sto-info-frontend/actions/workflows/contributors.yml)
 [![Angular](https://img.shields.io/github/package-json/dependency-version/sto-info-app/sto-info-frontend/@angular/core?label=angular&branch=development)](https://github.com/sto-info-app/sto-info-frontend/blob/development/package.json)
-[![Node](https://img.shields.io/badge/node-24.22.3-informational)](https://github.com/sto-info-app/sto-info-frontend/blob/development/package.json)
+[![Node](https://img.shields.io/badge/node-24.24.0-informational)](https://github.com/sto-info-app/sto-info-frontend/blob/development/package.json)
 [![Written language](https://img.shields.io/badge/written%20language-en--GB-informational)](https://github.com/sto-info-app/sto-info-frontend/blob/development/README.md)
 
 ## Project overview
@@ -67,7 +67,7 @@ This project uses [Angular CLI](https://github.com/angular/angular-cli) (see `pa
 
 ### Runtime and dependency versions
 
-Development and CI use Node.js `24.22.3`, selected by `.nvmrc` and enforced by the `package.json` engine range (`>=24.22.3 <25`). The dependency lockfile is refreshed with the compatible Angular 22.3.0 releases and current compatible tooling versions.
+Development and CI use Node.js `24.24.0`, selected by `.nvmrc` and enforced by the `package.json` engine range (`>=24.24.0 <25`). The dependency lockfile is refreshed with the compatible Angular 22.3.0 releases and current compatible tooling versions.
 
 The `package.json` overrides are intentional security pins for transitive dependencies: `ws` lifts the copy under `socket.io-client` (the only production one), `glob` and `minimatch` lift the vulnerable copies under Jest, ESLint and Stryker onto patched releases, and `qs` patches Stryker’s `typed-rest-client`. See `docs/security.md` for the advisories behind each.
 

@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: 24.22.3
+  NODE_VERSION: 24.24.0
 
 jobs:
   e2e:
